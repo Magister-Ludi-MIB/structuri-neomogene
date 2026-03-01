@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Structuri de Date Neomogene | Clasa a X-a MI</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0e1a; --bg2:#0f1628; --bg3:#151d35;
+  --cyan:#00d4ff; --cyan2:#00ffcc; --purple:#7c3aed;
+  --pink:#f472b6; --yellow:#fbbf24; --green:#22d3a0;
+  --red:#f87171; --text:#e2e8f0; --text2:#94a3b8;
+  --border:#1e2d4a; --card:#111827; --sidebar-w:260px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+/* SIDEBAR */
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100}
+.sidebar-header{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.sidebar-logo{font-size:11px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;font-weight:700;font-family:'JetBrains Mono',monospace}
+.sidebar-title{font-size:13px;color:var(--text2);margin-top:4px}
+.global-progress{padding:12px 16px;border-bottom:1px solid var(--border)}
+.gp-label{font-size:11px;color:var(--text2);display:flex;justify-content:space-between;margin-bottom:6px}
+.gp-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.gp-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--cyan2));border-radius:2px;transition:width .5s ease;width:0%}
+.nav-list{flex:1;overflow-y:auto;padding:8px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;transition:all .2s;border-left:2px solid transparent;font-size:12px;color:var(--text2)}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(0,212,255,.08);border-left-color:var(--cyan);color:var(--cyan)}
+.nav-item.done{color:var(--green)}
+.nav-num{width:22px;height:22px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-weight:600}
+.nav-item.active .nav-num{background:var(--cyan);color:var(--bg)}
+.nav-item.done .nav-num{background:var(--green);color:var(--bg)}
+/* MAIN */
+#main{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(10,14,26,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:12px 32px;display:flex;align-items:center;justify-content:space-between}
+.topbar-module{font-size:13px;color:var(--text2);font-family:'JetBrains Mono',monospace}
+.topbar-module span{color:var(--cyan)}
+.topbar-time{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.time-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+/* PAGES */
+.page{display:none;min-height:calc(100vh - 60px)}
+.page.active{display:block}
+#page1.active{display:flex}
+/* INTRO */
+#page1{align-items:center;justify-content:center;background:radial-gradient(ellipse at 60% 40%,rgba(0,212,255,.06) 0%,transparent 60%),radial-gradient(ellipse at 20% 80%,rgba(124,58,237,.08) 0%,transparent 50%),var(--bg);position:relative;overflow:hidden}
+.grid-bg{position:absolute;inset:0;opacity:.04;background-image:linear-gradient(var(--cyan) 1px,transparent 1px),linear-gradient(90deg,var(--cyan) 1px,transparent 1px);background-size:40px 40px}
+.intro-content{text-align:center;max-width:700px;position:relative;z-index:1;padding:40px}
+.intro-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);border-radius:20px;padding:6px 16px;font-size:12px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:32px;animation:fadeDown .6s ease both}
+.intro-h1{font-size:clamp(32px,5vw,56px);font-weight:800;line-height:1.1;background:linear-gradient(135deg,#fff 30%,var(--cyan) 70%,var(--cyan2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:fadeUp .7s .2s ease both;margin-bottom:20px}
+.intro-sub{color:var(--text2);font-size:16px;line-height:1.6;animation:fadeUp .7s .4s ease both;margin-bottom:40px}
+.typing-text{font-family:'JetBrains Mono',monospace;color:var(--cyan2);font-size:14px;background:rgba(0,255,204,.05);border:1px solid rgba(0,255,204,.2);border-radius:8px;padding:16px 20px;display:inline-block;margin-bottom:36px;animation:fadeUp .7s .5s ease both;min-height:52px;text-align:left}
+.cursor{animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.btn-start{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:var(--bg);padding:14px 36px;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer;border:none;transition:all .3s;letter-spacing:.5px;animation:fadeUp .7s .6s ease both}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,212,255,.4)}
+.module-map{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:48px;animation:fadeUp .7s .8s ease both}
+.map-item{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 8px;font-size:10px;color:var(--text2);text-align:center;transition:all .2s}
+.map-item:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,255,.05)}
+.map-num{display:block;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--cyan);margin-bottom:4px}
+/* SECTION */
+.section-wrap{padding:40px 48px;max-width:1000px;margin:0 auto;width:100%}
+.section-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);font-family:'JetBrains Mono',monospace;margin-bottom:12px}
+.section-h2{font-size:clamp(22px,3vw,34px);font-weight:800;line-height:1.2;margin-bottom:8px}
+.section-desc{color:var(--text2);font-size:15px;line-height:1.7;margin-bottom:32px;max-width:650px}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px}
+.card-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;font-family:'JetBrains Mono',monospace}
+/* CODE */
+.code-block{background:#070b14;border:1px solid var(--border);border-radius:10px;overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.8}
+.code-header{background:#0d1220;border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:6px}
+.code-dot{width:10px;height:10px;border-radius:50%}
+.code-filename{margin-left:auto;font-size:11px;color:var(--text2)}
+.code-body{padding:20px;overflow-x:auto}
+.kw{color:#c792ea}.type{color:#ffcb6b}.str{color:#c3e88d}.num{color:#f78c6c}.cmt{color:#546e7a;font-style:italic}.fn{color:#82aaff}.op{color:var(--cyan)}.var{color:#eeffff}.field{color:var(--cyan2)}.hl{background:rgba(0,212,255,.12);border-radius:3px;padding:0 3px}
+/* TOGGLE */
+.toggle-btn-group{display:flex;background:var(--bg3);border-radius:8px;border:1px solid var(--border);overflow:hidden;margin-bottom:20px}
+.toggle-btn{padding:10px 20px;font-size:13px;cursor:pointer;background:transparent;border:none;color:var(--text2);transition:all .2s;font-family:'JetBrains Mono',monospace;font-weight:600}
+.toggle-btn.active{background:var(--cyan);color:var(--bg)}
+.compare-panel{display:none;width:100%}
+.compare-panel.active{display:block;animation:fadeIn .3s ease}
+/* FLIP CARDS */
+.flip-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.flip-card{height:180px;perspective:1000px;cursor:pointer}
+.flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s ease}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-front,.flip-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;border:1px solid var(--border)}
+.flip-front{background:var(--bg3)}
+.flip-back{background:#070b14;transform:rotateY(180deg);border-color:rgba(0,212,255,.3)}
+.flip-icon{font-size:36px;margin-bottom:10px}
+.flip-label{font-size:14px;font-weight:700}
+.flip-hint{font-size:11px;color:var(--text2);margin-top:6px}
+.flip-code{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan2);text-align:left;line-height:1.7}
+/* DRAG DROP */
+.dnd-area{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.dnd-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 16px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;cursor:grab;user-select:none;border:2px solid transparent;transition:all .2s}
+.chip:active{cursor:grabbing;transform:scale(.95)}
+.chip[data-type="int"]{background:rgba(251,191,36,.15);border-color:#fbbf24;color:#fbbf24}
+.chip[data-type="string"]{background:rgba(195,232,141,.15);border-color:#c3e88d;color:#c3e88d}
+.chip[data-type="float"]{background:rgba(130,170,255,.15);border-color:#82aaff;color:#82aaff}
+.chip[data-type="bool"]{background:rgba(244,114,182,.15);border-color:#f472b6;color:#f472b6}
+.chip[data-type="char"]{background:rgba(200,150,255,.15);border-color:#c896ff;color:#c896ff}
+.struct-box{background:#070b14;border:2px dashed var(--border);border-radius:10px;min-height:160px;padding:16px;transition:border-color .2s;position:relative}
+.struct-box.drag-over{border-color:var(--cyan);background:rgba(0,212,255,.05)}
+.struct-box-label{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2);margin-bottom:12px}
+.struct-fields{display:flex;flex-direction:column;gap:6px}
+.field-row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.03);border-radius:6px;padding:8px 12px;animation:slideIn .2s ease;font-family:'JetBrains Mono',monospace;font-size:12px}
+.drop-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--text2);font-size:13px;pointer-events:none;text-align:center}
+/* QUIZ */
+.quiz-wrap{display:flex;flex-direction:column;gap:16px}
+.quiz-q{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:20px}
+.quiz-text{font-size:14px;margin-bottom:14px;line-height:1.6}
+.quiz-opts{display:flex;gap:10px;flex-wrap:wrap}
+.quiz-opt{padding:8px 20px;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--bg2);font-size:13px;transition:all .2s;font-family:'JetBrains Mono',monospace}
+.quiz-opt:hover{border-color:var(--cyan);color:var(--cyan)}
+.quiz-opt.correct{background:rgba(34,211,160,.15);border-color:var(--green);color:var(--green)}
+.quiz-opt.wrong{background:rgba(248,113,113,.15);border-color:var(--red);color:var(--red)}
+.quiz-opt.disabled{pointer-events:none}
+.quiz-feedback{margin-top:10px;font-size:13px;padding:8px 12px;border-radius:6px;display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.ok{background:rgba(34,211,160,.1);color:var(--green);border:1px solid rgba(34,211,160,.3)}
+.quiz-feedback.err{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.3)}
+/* TABS */
+.tabs{display:flex;gap:0;margin-bottom:0;border-bottom:1px solid var(--border)}
+.tab{padding:10px 24px;cursor:pointer;font-size:13px;color:var(--text2);border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-1px;font-family:'JetBrains Mono',monospace}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.tab-panel{display:none;padding-top:20px}
+.tab-panel.active{display:block;animation:fadeIn .3s ease}
+/* FILL BLANK */
+.fitb-line{font-family:'JetBrains Mono',monospace;font-size:13px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:6px;line-height:2.2}
+.fitb-select{background:var(--bg3);border:1px solid var(--cyan);color:var(--cyan);border-radius:4px;padding:3px 8px;font-family:'JetBrains Mono',monospace;font-size:12px;cursor:pointer;outline:none}
+.fitb-select.correct{border-color:var(--green);color:var(--green);background:rgba(34,211,160,.1)}
+.fitb-select.wrong{border-color:var(--red);color:var(--red);background:rgba(248,113,113,.1)}
+.fitb-check-btn{margin-top:16px;padding:10px 24px;border-radius:8px;background:var(--cyan);color:var(--bg);border:none;cursor:pointer;font-weight:700;font-size:13px;transition:all .2s}
+.fitb-check-btn:hover{box-shadow:0 4px 20px rgba(0,212,255,.4);transform:translateY(-1px)}
+/* MEM VIZ */
+.mem-viz{display:flex;flex-direction:column;gap:4px;margin-top:16px}
+.mem-block{display:flex;align-items:center;border-radius:6px;overflow:hidden;height:40px}
+.mem-addr{background:#070b14;padding:0 12px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text2);white-space:nowrap;height:100%;display:flex;align-items:center;border-right:1px solid var(--border);min-width:90px}
+.mem-val{flex:1;display:flex;align-items:center;padding:0 16px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600}
+.mem-label{margin-left:auto;font-size:11px;opacity:.7;padding-right:12px}
+/* ACCESS SIM */
+.access-demo{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.struct-visual{background:#070b14;border:1px solid var(--border);border-radius:10px;padding:20px;font-family:'JetBrains Mono',monospace}
+.sv-title{color:var(--cyan);font-size:13px;margin-bottom:16px;font-weight:700}
+.sv-field{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:6px;cursor:pointer;transition:all .2s;border:1px solid transparent;margin-bottom:6px}
+.sv-field:hover{background:rgba(0,212,255,.06);border-color:rgba(0,212,255,.3)}
+.sv-field.selected{background:rgba(0,212,255,.12);border-color:var(--cyan)}
+.sv-type{color:var(--yellow);font-size:12px;min-width:50px}
+.sv-name{color:var(--cyan2);font-size:12px;min-width:60px}
+.sv-eq{color:var(--text2)}
+.sv-val{color:var(--green);font-size:12px}
+.access-result{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:20px;min-height:200px}
+.access-expr{font-family:'JetBrains Mono',monospace;font-size:18px;margin-bottom:16px;display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.ae-var{color:var(--cyan)}.ae-dot{color:var(--text2);font-size:22px}.ae-field{color:var(--cyan2)}.ae-result{color:var(--green);font-size:22px;font-weight:700}
+/* NAV BTNS */
+.nav-btns{display:flex;justify-content:space-between;align-items:center;padding:24px 48px;border-top:1px solid var(--border);margin-top:40px}
+.btn{padding:10px 28px;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px;border:none;transition:all .2s;display:flex;align-items:center;gap:8px}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--text2);color:var(--text)}
+.btn-next{background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:var(--bg)}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,212,255,.4)}
+.step-indicator{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2)}
+/* BADGES */
+.badges-row{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.badge{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;font-size:10px;font-weight:600;border:1px solid;transition:all .3s;opacity:.4}
+.badge.earned{opacity:1;animation:badgePop .4s ease}
+@keyframes badgePop{0%{transform:scale(.8)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+.badge-1{border-color:var(--cyan);color:var(--cyan)}
+.badge-2{border-color:var(--purple);color:var(--purple)}
+.badge-3{border-color:var(--green);color:var(--green)}
+.badge-4{border-color:var(--yellow);color:var(--yellow)}
+.badge-5{border-color:var(--pink);color:var(--pink)}
+.badge-6{border-color:#ff6b35;color:#ff6b35}
+.badge-7{border-color:#a78bfa;color:#a78bfa}
+.badge-8{border-color:#34d399;color:#34d399}
+.badge-9{border-color:#60a5fa;color:#60a5fa}
+.badge-10{border-color:#f59e0b;color:#f59e0b}
+.badge-11{border-color:#ec4899;color:#ec4899}
+/* SORT DEMO */
+.sort-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.sort-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;transition:all .4s;text-align:center;min-width:90px}
+.sort-card.highlight{background:rgba(0,212,255,.15);border-color:var(--cyan)}
+.sort-card.swapping{background:rgba(251,191,36,.15);border-color:var(--yellow);transform:scale(1.05)}
+.sort-card .sc-name{color:var(--text);font-size:11px}
+.sort-card .sc-med{color:var(--cyan);font-size:16px;font-weight:700}
+/* NESTED BOX */
+.nested-box{border:2px solid;border-radius:10px;padding:16px;position:relative}
+.nested-label{position:absolute;top:-10px;left:12px;background:var(--card);padding:0 6px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700}
+/* POINTER DEMO */
+.ptr-demo{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px}
+.ptr-box{background:#070b14;border:1px solid var(--border);border-radius:10px;padding:16px;font-family:'JetBrains Mono',monospace;font-size:12px}
+.ptr-label{font-size:11px;color:var(--text2);margin-bottom:10px;letter-spacing:1px;text-transform:uppercase}
+.ptr-arrow{color:var(--yellow);font-size:20px;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.ptr-addr{color:var(--yellow);font-size:12px}
+.ptr-val{color:var(--cyan2)}
+/* PROGRESS STEPS */
+.step-trail{display:flex;align-items:center;gap:0;margin-bottom:24px;overflow-x:auto;padding-bottom:4px}
+.step-dot{width:28px;height:28px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-family:'JetBrains Mono',monospace;flex-shrink:0;transition:all .3s}
+.step-dot.done-s{background:var(--green);color:var(--bg)}
+.step-dot.active-s{background:var(--cyan);color:var(--bg)}
+.step-line{flex:1;height:2px;background:var(--border);min-width:20px;transition:all .3s}
+.step-line.done-s{background:var(--green)}
+/* FINAL QUIZ */
+.fq-wrap{display:flex;flex-direction:column;gap:20px}
+.fq-item{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:20px}
+.fq-text{font-size:14px;margin-bottom:14px;line-height:1.6}
+.fq-code{font-family:'JetBrains Mono',monospace;font-size:12px;background:#070b14;border-radius:6px;padding:12px;margin-bottom:14px;color:var(--text2);line-height:1.8}
+.fq-opts{display:flex;flex-direction:column;gap:8px}
+.fq-opt{padding:10px 16px;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--bg2);font-size:13px;transition:all .2s;font-family:'JetBrains Mono',monospace;text-align:left}
+.fq-opt:hover:not(.disabled){border-color:var(--cyan);color:var(--cyan)}
+.fq-opt.correct{background:rgba(34,211,160,.15);border-color:var(--green);color:var(--green)}
+.fq-opt.wrong{background:rgba(248,113,113,.15);border-color:var(--red);color:var(--red)}
+.fq-opt.disabled{pointer-events:none}
+.fq-feedback{margin-top:10px;font-size:13px;padding:10px 14px;border-radius:6px;display:none}
+.fq-feedback.show{display:block}
+.fq-feedback.ok{background:rgba(34,211,160,.1);color:var(--green);border:1px solid rgba(34,211,160,.3)}
+.fq-feedback.err{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.3)}
+/* MINDMAP */
+.mindmap{position:relative;width:100%;min-height:320px;background:#070b14;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.mm-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:var(--bg);border-radius:50%;width:90px;height:90px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;text-align:center;z-index:5;cursor:pointer}
+.mm-node{position:absolute;background:var(--bg3);border:1px solid;border-radius:8px;padding:8px 12px;font-size:11px;font-weight:600;font-family:'JetBrains Mono',monospace;cursor:pointer;transition:all .2s;z-index:5;text-align:center;min-width:80px}
+.mm-node:hover{transform:scale(1.05)}
+/* SCORE */
+.score-display{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);border-radius:20px;padding:4px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cyan)}
+/* ANIM */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--cyan)}
+table{border-collapse:collapse}
+th,td{padding:10px 14px;border:1px solid var(--border);font-size:13px}
+th{background:var(--bg3);color:var(--text2);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+@media(max-width:768px){
+  :root{--sidebar-w:0px}
+  #sidebar{transform:translateX(-100%);width:260px}
+  .flip-cards,.dnd-area,.access-demo,.ptr-demo{grid-template-columns:1fr}
+  .section-wrap{padding:24px 20px}
+  .nav-btns{padding:16px 20px}
+  .module-map{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">// Informatică · X-MI</div>
+    <div class="sidebar-title">Structuri Neomogene</div>
+  </div>
+  <div class="global-progress">
+    <div class="gp-label"><span>Progres lecție</span><span id="gp-pct">0%</span></div>
+    <div class="gp-bar"><div class="gp-fill" id="gp-fill"></div></div>
+  </div>
+  <div class="nav-list" id="nav-list"></div>
+  <div style="padding:10px 12px;border-top:1px solid var(--border)">
+    <div class="badges-row" id="sidebar-badges">
+      <div class="badge badge-1" id="b0">🚀</div>
+      <div class="badge badge-2" id="b1">🧩</div>
+      <div class="badge badge-3" id="b2">🏗️</div>
+      <div class="badge badge-4" id="b3">💾</div>
+      <div class="badge badge-5" id="b4">🔍</div>
+      <div class="badge badge-6" id="b5">📋</div>
+      <div class="badge badge-7" id="b6">⚙️</div>
+      <div class="badge badge-8" id="b7">🪆</div>
+      <div class="badge badge-9" id="b8">👉</div>
+      <div class="badge badge-10" id="b9">🧪</div>
+      <div class="badge badge-11" id="b10">🏆</div>
+    </div>
+  </div>
+</nav>
+
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-module">Modul <span id="cur-module">1</span> / 11</div>
+    <div style="display:flex;gap:16px;align-items:center">
+      <div class="score-display">⭐ <span id="score-val">0</span> pts</div>
+      <div class="topbar-time"><div class="time-dot"></div><span id="timer-display">00:00</span></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ PAGE 1: INTRO ══════════════════ -->
+  <div class="page" id="page1">
+    <div class="grid-bg"></div>
+    <div class="intro-content">
+      <div class="intro-badge"><span>●</span> Clasa a X-a · Matematică-Informatică</div>
+      <h1 class="intro-h1">Structuri de Date<br>Neomogene</h1>
+      <p class="intro-sub">Descoperă cum C++ permite gruparea datelor de tipuri diferite<br>într-o singură entitate logică — fundamentul OOP.</p>
+      <div class="typing-text" id="typing-el"></div>
+      <button class="btn-start" onclick="goTo(1)"><span>Începe lecția</span><span>→</span></button>
+      <div class="module-map">
+        <div class="map-item"><span class="map-num">01</span>Introducere</div>
+        <div class="map-item"><span class="map-num">02</span>Concepte</div>
+        <div class="map-item"><span class="map-num">03</span>Tipul struct</div>
+        <div class="map-item"><span class="map-num">04</span>Declarare</div>
+        <div class="map-item"><span class="map-num">05</span>Accesare</div>
+        <div class="map-item"><span class="map-num">06</span>Array struct</div>
+        <div class="map-item"><span class="map-num">07</span>Funcții</div>
+        <div class="map-item"><span class="map-num">08</span>Imbricate</div>
+        <div class="map-item"><span class="map-num">09</span>Pointeri</div>
+        <div class="map-item"><span class="map-num">10</span>Aplicații</div>
+        <div class="map-item"><span class="map-num">11</span>Evaluare</div>
+        <div class="map-item" style="opacity:.4"><span class="map-num">🎓</span>Certificat</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ PAGE 2: CONCEPTE ══════════════════ -->
+  <div class="page" id="page2">
+    <div class="section-wrap">
+      <div class="section-badge">// Modulul 02</div>
+      <h2 class="section-h2">Ce sunt structurile neomogene?</h2>
+      <p class="section-desc">Spre deosebire de un array (omogen), o structură neomogenă permite gruparea câmpurilor de <em>tipuri diferite</em> sub un singur nume.</p>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">// Comparație interactivă</div>
+        <div class="toggle-btn-group">
+          <button class="toggle-btn active" onclick="showCompare('omogen',this)">Array — Omogen</button>
+          <button class="toggle-btn" onclick="showCompare('neomogen',this)">struct — Neomogen</button>
+        </div>
+        <div class="compare-panel active" id="cp-omogen">
+          <div class="code-block"><div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#28ca41"></div><span class="code-filename">omogen.cpp</span></div><div class="code-body"><span class="cmt">// Array omogen — toate elementele sunt int</span><br><span class="type">int</span> <span class="var">note</span>[<span class="num">5</span>] = {<span class="num">8</span>,<span class="num">9</span>,<span class="num">7</span>,<span class="num">10</span>,<span class="num">6</span>};<br><br><span class="cmt">// ❌ Nu poți stoca: nume, varsta, medie laolaltă</span></div></div>
+          <div style="margin-top:12px;padding:12px;background:rgba(248,113,113,.08);border-radius:8px;border:1px solid rgba(248,113,113,.2);font-size:13px">⚠️ Limitare: un singur tip de date per array.</div>
+        </div>
+        <div class="compare-panel" id="cp-neomogen">
+          <div class="code-block"><div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#28ca41"></div><span class="code-filename">neomogen.cpp</span></div><div class="code-body"><span class="kw">struct</span> <span class="type">Student</span> {<br>&nbsp;&nbsp;<span class="type">string</span> <span class="field">nume</span>;<br>&nbsp;&nbsp;<span class="type">int</span> <span class="field">varsta</span>;<br>&nbsp;&nbsp;<span class="type">float</span> <span class="field">medie</span>;<br>};<br><br><span class="cmt">// ✅ Toate câmpurile sub același "acoperiș"!</span></div></div>
+          <div style="margin-top:12px;padding:12px;background:rgba(34,211,160,.08);border-radius:8px;border:1px solid rgba(34,211,160,.2);font-size:13px">✅ Avantaj: date înrudite de tipuri diferite, într-o singură variabilă!</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">// Click pe card pentru a vedea structura C++</div>
+        <div class="flip-cards">
+          <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-inner"><div class="flip-front"><div class="flip-icon">🏥</div><div class="flip-label">Pacient Medical</div><div class="flip-hint">Click →</div></div><div class="flip-back"><div class="flip-code"><span class="kw">struct</span> <span class="type">Pacient</span> {<br>&nbsp;string <span class="field">nume</span>;<br>&nbsp;int <span class="field">varsta</span>;<br>&nbsp;float <span class="field">greutate</span>;<br>&nbsp;string <span class="field">diagnostic</span>;<br>};</div></div></div></div>
+          <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-inner"><div class="flip-front"><div class="flip-icon">🛒</div><div class="flip-label">Produs Magazin</div><div class="flip-hint">Click →</div></div><div class="flip-back"><div class="flip-code"><span class="kw">struct</span> <span class="type">Produs</span> {<br>&nbsp;string <span class="field">denumire</span>;<br>&nbsp;float <span class="field">pret</span>;<br>&nbsp;int <span class="field">cantitate</span>;<br>&nbsp;string <span class="field">categorie</span>;<br>};</div></div></div></div>
+          <div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-inner"><div class="flip-front"><div class="flip-icon">📚</div><div class="flip-label">Elev Școală</div><div class="flip-hint">Click →</div></div><div class="flip-back"><div class="flip-code"><span class="kw">struct</span> <span class="type">Elev</span> {<br>&nbsp;string <span class="field">nume</span>;<br>&nbsp;int <span class="field">clasa</span>;<br>&nbsp;float <span class="field">medie</span>;<br>&nbsp;bool <span class="field">bursier</span>;<br>};</div></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goTo(0)">← Înapoi</button>
+      <span class="step-indicator">2 / 11</span>
+      <button class="btn btn-next" onclick="completePage(1);goTo(2)">Continuă →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ PAGE 3: TIPUL STRUCT ══════════════════ -->
+  <div class="page" id="page3">
+    <div class="section-wrap">
+      <div class="section-badge">// Modulul 03</div>
+      <h2 class="section-h2">Tipul <code style="color:var(--cyan)">struct</code> în C++</h2>
+      <p class="section-desc">Cuvântul cheie <code style="color:var(--cyan)">struct</code> definește un nou tip de dată. Hover pe elementele subliniate pentru explicații.</p>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">// Anatomia unui struct — hover pe elementele subliniate</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+          <div class="code-block"><div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#28ca41"></div><span class="code-filename">struct.cpp</span></div>
+          <div class="code-body" style="line-height:2.2">
+            <span style="color:#c792ea;border-bottom:2px dashed rgba(199,146,234,.5);cursor:help;position:relative" title="Cuvânt cheie C++ care definește un tip compus">struct</span>
+            &nbsp;<span style="color:#ffcb6b;border-bottom:2px dashed rgba(255,203,107,.5);cursor:help" title="Numele noului tip. Prin convenție cu literă mare. Se va folosi ca: Student s1;">Student</span>
+            &nbsp;{<br>
+            &nbsp;&nbsp;<span style="color:#ffcb6b;border-bottom:2px dashed rgba(255,203,107,.5);cursor:help" title="Tipul câmpului. Poate fi int, float, string, bool, char sau alt struct.">string</span>&nbsp;<span style="color:var(--cyan2);border-bottom:2px dashed rgba(0,255,204,.5);cursor:help" title="Numele câmpului. Accesat ulterior cu: s1.nume">nume</span><span style="color:var(--text2);border-bottom:2px dashed rgba(148,163,184,.4);cursor:help" title="Punct-virgulă OBLIGATORIU după fiecare câmp!">;</span><br>
+            &nbsp;&nbsp;<span class="type">int</span>&nbsp;<span class="field">varsta</span>;<br>
+            &nbsp;&nbsp;<span class="type">float</span>&nbsp;<span class="field">medie</span>;<br>
+            &nbsp;&nbsp;<span class="type">bool</span>&nbsp;<span class="field">bursier</span>;<br>
+            }<span style="color:var(--cyan);border-bottom:2px dashed rgba(0,212,255,.5);cursor:help" title="‼️ Punct-virgulă OBLIGATORIU după acolada de închidere! Greșeală frecventă!">;</span>
+          </div></div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px">
+            <p style="font-size:12px;color:var(--text2);margin-bottom:12px">📋 Sintaxă generală:</p>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;line-height:2;color:var(--text2)">
+              <span style="color:#c792ea">struct</span> <span style="color:#ffcb6b">NumeTip</span> {<br>
+              &nbsp;&nbsp;<span style="color:#ffcb6b">tip1</span> <span style="color:var(--cyan2)">camp1</span>;<br>
+              &nbsp;&nbsp;<span style="color:#ffcb6b">tip2</span> <span style="color:var(--cyan2)">camp2</span>;<br>
+              &nbsp;&nbsp;<span style="color:#546e7a">// ...</span><br>
+              };
+            </div>
+            <div style="margin-top:14px;padding:10px;background:rgba(0,212,255,.06);border-radius:8px;border:1px solid rgba(0,212,255,.2);font-size:12px">
+              💡 <strong style="color:var(--cyan)">Regulă:</strong> Declară struct-ul <em>global</em>, înainte de <code>main()</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">// Mini-quiz — 3 întrebări</div>
+        <div class="quiz-wrap">
+          <div class="quiz-q">
+            <div class="quiz-text">1. Ce se întâmplă dacă uiți <code>;</code> după <code>}</code>?</div>
+            <div class="quiz-opts">
+              <div class="quiz-opt" onclick="checkQ(this,'wrong','q1','Greșit. Punct-virgulă lipsă după } cauzează eroare de compilare.')">Rulează normal</div>
+              <div class="quiz-opt" onclick="checkQ(this,'correct','q1','Corect! Compilatorul semnalează eroare de sintaxă.')">Eroare compilare</div>
+              <div class="quiz-opt" onclick="checkQ(this,'wrong','q1','Greșit. Nu e un simplu warning, e eroare.')">Doar warning</div>
+            </div>
+            <div class="quiz-feedback" id="fb-q1"></div>
+          </div>
+          <div class="quiz-q">
+            <div class="quiz-text">2. Unde se declară de obicei un struct?</div>
+            <div class="quiz-opts">
+              <div class="quiz-opt" onclick="checkQ(this,'wrong','q2','Greșit. Dacă e declarat în main(), nu e accesibil în alte funcții.')">În interiorul main()</div>
+              <div class="quiz-opt" onclick="checkQ(this,'correct','q2','Corect! Global, înainte de main() — accesibil în tot programul.')">Global, înainte de main()</div>
+              <div class="quiz-opt" onclick="checkQ(this,'wrong','q2','Greșit. La final compilatorul nu-l vede.')">La finalul fișierului</div>
+            </div>
+            <div class="quiz-feedback" id="fb-q2"></div>
+          </div>
+          <div class="quiz-q">
+            <div class="quiz-text">3. Care declarare este corectă?</div>
+            <div class="quiz-opts" style="flex-direction:column;gap:6px">
+              <div class="quiz-opt" style="font-size:12px" onclick="checkQ(this,'wrong','q3','Greșit. Lipsesc ; între câmpuri.')">struct Masina { int an string marca };</div>
+              <div class="quiz-opt" style="font-size:12px" onclick="checkQ(this,'correct','q3','Corect! Câmpuri separate prin ; și struct terminat cu ;')">struct Masina { int an; string marca; };</div>
+              <div class="quiz-opt" style="font-size:12px" onclick="checkQ(this,'wrong','q3','Greșit. struct trebuie să apară înaintea numelui tipului.')">Masina struct { int an; string marca; }</div>
+            </div>
+            <div class="quiz-feedback" id="fb-q3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goTo(1)">← Înapoi</button>
+      <span class="step-indicator">3 / 11</span>
+      <button class="btn btn-next" onclick="completePage(2);goTo(3)">Continuă →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ PAGE 4: DECLARARE ══════════════════ -->
+  <div class="page" id="page4">
+    <div class="section-wrap">
+      <div class="section-badge">// Modulul 04</div>
+      <h2 class="section-h2">Declarare și inițializare</h2>
+      <p class="section-desc">Odată definit tipul, poți crea variabile și le poți inițializa cu valori concrete.</p>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">// Exemple — selectează tabul</div>
+        <div class="tabs">
+          <div class="tab active" onclick="showTab('student',this)">Student</div>
+          <div class="tab" onclick="showTab('produs',this)">Produs</div>
+          <div class="tab" onclick="showTab('punct',this)">Punct</div>
+        </div>
+        <div class="tab-panel active" id="tab-student">
+          <div class="code-block"><div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#28ca41"></div><span class="code-filename">student.cpp</span></div><div class="code-body"><span class="kw">struct</span> <span class="type">Student</span> {<br>&nbsp;&nbsp;<span class="type">string</span> <span class="field">nume</span>; <span class="type">int</span> <span class="field">varsta</span>; <span class="type">float</span> <span class="field">medie</span>; <span class="type">bool</span> <span class="field">bursier</span>;<br>};<br><br><span class="kw">int</span> <span class="fn">main</span>() {<br>&nbsp;&nbsp;<span class="cmt">// Inițializare cu lista de valori (C++11+)</span><br>&nbsp;&nbsp;<span class="type">Student</span> <span class="var">s1</span> = {<span class="str">"Ana"</span>, <span class="num">17</span>, <span class="num">9.75f</span>, <span class="kw">true</span>};<br><br>&nbsp;&nbsp;<span class="cmt">// Inițializare câmp cu câmp</span><br>&nbsp;&nbsp;<span class="type">Student</span> <span class="var">s2</span>;<br>&nbsp;&nbsp;<span class="var">s2</span>.<span class="field">nume</span> = <span class="str">"Mihai"</span>; <span class="var">s2</span>.<span class="field">varsta</span> = <span class="num">16</span>;<br>&nbsp;&nbsp;<span class="var">s2</span>.<span class="field">medie</span> = <span class="num">8.50f</span>; <span class="var">s2</span>.<span class="field">bursier</span> = <span class="kw">false</span>;<br>}</div></div>
+        </div>
+        <div class="tab-panel" id="tab-produs">
+          <div class="code-block"><div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#28ca41"></div><span class="code-filename">produs.cpp</span></div><div class="code-body"><span class="kw">struct</span> <span class="type">Produs</span> { <span class="type">string</span> <span class="field">denumire</span>; <span class="type">float</span> <span class="field">pret</span>; <span class="type">int</span> <span class="field">cantitate</span>; };<br><br><span class="kw">int</span> <span class="fn">main</span>() {<br>&nbsp;&nbsp;<span class="type">Produs</span> <span class="var">p1</span> = {<span class="str">"Laptop"</span>, <span class="num">3299.99f</span>, <span class="num">5</span>};<br>&nbsp;&nbsp;<span class="fn">cout</span> &lt;&lt; <span class="str">"Produs: "</span> &lt;&lt; <span class="var">p1</span>.<span class="field">denumire</span> &lt;&lt; <span class="fn">endl</span>;<br>&nbsp;&nbsp;<span class="fn">cout</span> &lt;&lt; <span class="str">"Preț: "</span> &lt;&lt; <span class="var">p1</span>.<span class="field">pret</span> &lt;&lt; <span class="str">" RON"</span>;<br>}</div></div>
+        </div>
+        <div class="tab-panel" id="tab-punct">
+          <div class="code-block"><div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#28ca41"></div><span class="code-filename">punct.cpp</span></div><div class="code-body"><span class="kw">struct</span> <span class="type">Punct</span> { <span class="type">float</span> <span class="field">x</span>, <span class="field">y</span>; };<br><br><span class="kw">int</span> <span class="fn">main</span>() {<br>&nbsp;&nbsp;<span class="type">Punct</span> <span class="var">A</span> = {<span class="num">3.0f</span>, <span class="num">4.0f</span>};<br>&nbsp;&nbsp;<span class="type">Punct</span> <span class="var">B</span> = {<span class="num">0.0f</span>, <span class="num">0.0f</span>};<br>&nbsp;&nbsp;<span class="type">float</span> <span class="var">d</span> = <span class="fn">sqrt</span>((<span class="var">A</span>.<span class="field">x</span>-<span class="var">B</span>.<span class="field">x</span>)*(<span class="var">A</span>.<span class="field">x</span>-<span class="var">B</span>.<span class="field">x</span>)+(<span class="var">A</span>.<span class="field">y</span>-<span class="var">B</span>.<span class="field">y</span>)*(<span class="var">A</span>.<span class="field">y</span>-<span class="var">B</span>.<span class="field">y</span>));<br>&nbsp;&nbsp;<span class="cmt">// d = 5.0</span><br>}</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">// Fill-in-the-blank — selectează tipul corect</div>
+        <div style="background:#070b14;border:1px solid var(--border);border-radius:10px;padding:20px">
+          <div class="fitb-line"><span class="kw">struct</span>&nbsp;<span class="type">Angajat</span>&nbsp;{</div>
+          <div class="fitb-line">&nbsp;&nbsp;<select class="fitb-select" id="f1" data-correct="string"><option value="">___</option><option>int</option><option>string</option><option>float</option><option>bool</option></select>&nbsp;<span class="field">nume</span>;<span class="cmt">&nbsp;// Numele angajatului</span></div>
+          <div class="fitb-line">&nbsp;&nbsp;<select class="fitb-select" id="f2" data-correct="int"><option value="">___</option><option>int</option><option>string</option><option>float</option><option>bool</option></select>&nbsp;<span class="field">varsta</span>;<span class="cmt">&nbsp;// Vârsta în ani</span></div>
+          <div class="fitb-line">&nbsp;&nbsp;<select class="fitb-select" id="f3" data-correct="float"><option value="">___</option><option>int</option><option>string</option><option>float</option><option>bool</option></select>&nbsp;<span class="field">salariu</span>;<span class="cmt">&nbsp;// Salariu lunar</span></div>
+          <div class="fitb-line">&nbsp;&nbsp;<select class="fitb-select" id="f4" data-correct="bool"><option value="">___</option><option>int</option><option>string</option><option>float</option><option>bool</option></select>&nbsp;<span class="field">activ</span>;<span class="cmt">&nbsp;// Angajat activ?</span></div>
+          <div class="fitb-line">};</div>
+        </div>
+        <button class="fitb-check-btn" onclick="checkFitb()">✓ Verifică</button>
+        <div id="fitb-result" style="margin-top:10px;font-size:13px;display:none"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">// Vizualizare memorie RAM</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:8px"><code style="color:var(--cyan)">Student s1 = {"Ana", 17, 9.75f, true};</code></p>
+        <div class="mem-viz">
+          <div class="mem-block"><div class="mem-addr">0x1000</div><div class="mem-val" style="background:rgba(195,232,141,.1)"><span style="color:#c3e88d">"Ana"</span><span class="mem-label" style="color:#c3e88d">string · s1.nume</span></div></div>
+          <div class="mem-block"><div class="mem-addr">0x1018</div><div class="mem-val" style="background:rgba(251,191,36,.1)"><span style="color:#fbbf24">17</span><span class="mem-label" style="color:#fbbf24">int (4 bytes) · s1.varsta</span></div></div>
+          <div class="mem-block"><div class="mem-addr">0x101C</div><div class="mem-val" style="background:rgba(130,170,255,.1)"><span style="color:#82aaff">9.75</span><span class="mem-label" style="color:#82aaff">float (4 bytes) · s1.medie</span></div></div>
+          <div class="mem-block"><div class="mem-addr">0x1020</div><div class="mem-val" style="background:rgba(244,114,182,.1)"><span style="color:#f472b6">true (1)</span><span class="mem-label" style="color:#f472b6">bool (1 byte) · s1.bursier</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goTo(2)">← Înapoi</button>
+      <span class="step-indicator">4 / 11</span>
+      <button class="btn btn-next" onclick="completePage(3);goTo(4)">Continuă →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ PAGE 5: ACCESARE ══════════════════ -->
+  <div class="page" id="page5">
+    <div class="section-wrap">
+      <div class="section-badge">// Modulul 05</div>
+      <h2 class="section-h2">Accesarea câmpurilor</h2>
+      <p class="section-desc">Câmpurile se accesează cu <strong style="color:var(--cyan)">operatorul punct (.)</strong> pentru variabile și <strong style="color:var(--yellow)">săgeata (->)</strong> pentru pointeri.</p>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">// Click pe câmpul dorit pentru a vedea expresia</div>
+        <div class="access-demo">
+          <div class="struct-visual">
+            <div class="sv-title">Student s1</div>
+            <div class="sv-field" onclick="selectField('s1','nume','&quot;Ana Ionescu&quot;','string',this)"><span class="sv-type">string</span><span class="sv-name">nume</span><span class="sv-eq">=</span><span class="sv-val">"Ana"</span></div>
+            <div class="sv-field" onclick="selectField('s1','varsta','17','int',this)"><span class="sv-type">int</span><span class="sv-name">varsta</span><span class="sv-eq">=</span><span class="sv-val">17</span></div>
+            <div class="sv-field" onclick="selectField('s1','medie','9.75','float',this)"><span class="sv-type">float</span><span class="sv-name">medie</span><span class="sv-eq">=</span><span class="sv-val">9.75</span></div>
+            <div class="sv-field" onclick="selectField('s1','bursier','true','bool',this)"><span class="sv-type">bool</span><span class="sv-name">bursier</span><span class="sv-eq">=</span><span class="sv-val">true</span></div>
+          </div>
+          <div class="access-result">
+            <div id="access-expr-wrap" style="display:none">
+              <p style="font-size:11px;color:var(--text2);margin-bottom:8px;font-family:'JetBrains Mono',monospace">EXPRESIA:</p>
+              <div class="access-expr" id="access-expr"></div>
+              <p style="font-size:11px;color:var(--text2);margin:12px 0 6px;font-family:'JetBrains Mono',monospace">VALOARE:</p>
+              <div class="access-expr"><span class="ae-result" id="access-val"></span></div>
+              <div id="access-type-info" style="margin-top:12px;font-size:12px;color:var(--text2)"></div>
+            </div>
+            <div id="access-placeholder" style="color:var(--text2);font-size:13px">← Click pe un câmp pentru a vedea expresia de accesare.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">// Error Spotter — găsește operatorul greșit!</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div>
+            <p style="font-size:11px;color:var(--green);margin-bottom:8px;font-family:'JetBrains Mono',monospace">// Fragment A — CORECT</p>
+            <div class="code-block"><div class="code-body" style="font-size:12px;line-height:2"><span class="type">Student</span> <span class="var">s1</span>;<br><span class="var">s1</span>.<span class="field">nume</span> = <span class="str">"Ana"</span>;<br><span class="fn">cout</span> &lt;&lt; <span class="var">s1</span>.<span class="field">medie</span>;</div></div>
+            <div id="err-a" style="margin-top:8px;font-size:12px;display:none;padding:8px;background:rgba(34,211,160,.1);border-radius:6px;border:1px solid rgba(34,211,160,.3);color:var(--green)">✅ Corect! Variabilă directă → operatorul <code>.</code></div>
+          </div>
+          <div>
+            <p style="font-size:11px;color:var(--red);margin-bottom:8px;font-family:'JetBrains Mono',monospace">// Fragment B — conține eroare!</p>
+            <div class="code-block"><div class="code-body" style="font-size:12px;line-height:2"><span class="type">Student</span> <span class="var">s2</span>;<br><span class="var">s2</span>.<span class="field">varsta</span> = <span class="num">16</span>;<br><span class="fn">cout</span> &lt;&lt; <span class="var">s2</span><span style="color:var(--red);border-bottom:2px solid var(--red);cursor:pointer" onclick="foundError()">-></span><span class="field">medie</span>;</div></div>
+            <div id="err-b" style="margin-top:8px;font-size:12px;display:none;padding:8px;background:rgba(248,113,113,.1);border-radius:6px;border:1px solid rgba(248,113,113,.3);color:var(--red)">❌ Eroare! <code>-></code> e doar pentru pointeri. Corect: <code style="color:var(--cyan)">s2.medie</code></div>
+          </div>
+        </div>
+        <table style="width:100%;margin-top:20px"><thead><tr><th>Situație</th><th>Operator</th><th>Exemplu</th></tr></thead><tbody><tr><td style="color:var(--text2)">Variabilă directă</td><td style="color:var(--cyan);font-size:20px;text-align:center">.</td><td style="color:var(--cyan2);font-family:'JetBrains Mono',monospace">s1.medie</td></tr><tr><td style="color:var(--text2)">Pointer la struct</td><td style="color:var(--yellow);font-size:20px;text-align:center">-></td><td style="color:var(--cyan2);font-family:'JetBrains Mono',monospace">ps->medie</td></tr></tbody></table>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goTo(3)">← Înapoi</button>
+      <span class="step-indicator">5 / 11</span>
+      <button class="btn btn-next" onclick="completePage(4);goTo(5)">Continuă →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ PAGE 6: ARRAY DE STRUCTURI ══════════════════ -->
+  <div class="page" id="page6">
+    <div class="section-wrap">
+      <div class="section-badge">// Modulul 06</div>
+      <h2 class="section-h2">Array de structuri</h2>
+      <p class="section-desc">Poți crea tablouri de struct pentru a gestiona colecții de date — de exemplu, un catalog al clasei.</p>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">// Declarare și parcurgere array de struct</div>
+        <div class="code-block"><div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#28ca41"></div><span class="code-filename">catalog.cpp</span></div>
+        <div class="code-body"><span class="kw">struct</span> <span class="type">Student</span> { <span class="type">string</span> <span class="field">nume</span>; <span class="type">float</span> <span class="field">medie</span>; };<br><br><span class="kw">int</span> <span class="fn">main</span>() {<br>&nbsp;&nbsp;<span class="type">int</span> <span class="var">n</span> = <span class="num">5</span>;<br>&nbsp;&nbsp;<span class="type">Student</span> <span class="var">catalog</span>[<span class="num">30</span>];&nbsp;<span class="cmt">// array de max 30 studenți</span><br><br>&nbsp;&nbsp;<span class="cmt">// Citire</span><br>&nbsp;&nbsp;<span class="kw">for</span>(<span class="type">int</span> <span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;<span class="var">n</span>; <span class="var">i</span>++) {<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">cin</span> &gt;&gt; <span class="var">catalog</span>[<span class="var">i</span>].<span class="field">nume</span> &gt;&gt; <span class="var">catalog</span>[<span class="var">i</span>].<span class="field">medie</span>;<br>&nbsp;&nbsp;}<br><br>&nbsp;&nbsp;<span class="cmt">// Afișare</span><br>&nbsp;&nbsp;<span class="kw">for</span>(<span class="type">int</span> <span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;<span class="var">n</span>; <span class="var">i</span>++)<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">cout</span> &lt;&lt; <span class="var">catalog</span>[<span class="var">i</span>].<span class="field">nume</span> &lt;&lt; <span class="str">": "</span> &lt;&lt; <span class="var">catalog</span>[<span class="var">i</span>].<span class="field">medie</span> &lt;&lt; <span class="fn">endl</span>;<br>}</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">// Simulare Bubble Sort pe array de structs — după medie</div>
+        <div id="sort-display" class="sort-row"></div>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+          <button class="fitb-check-btn" style="margin-top:0" onclick="sortStep()">▶ Pas următor</button>
+          <button class="fitb-check-btn" style="margin-top:0;background:var(--bg3);color:var(--text2);border:1px solid var(--border)" onclick="resetSort()">↺ Resetează</button>
+        </div>
+        <div id="sort-msg" style="margin-top:10px;font-size:13px;color:var(--text2);font-family:'JetBrains Mono',monospace"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">// Quiz — Array de structuri</div>
+        <div class="quiz-wrap">
+          <div class="quiz-q">
+            <div class="quiz-text">Cum accesezi câmpul <code>medie</code> al celui de-al doilea element din <code>catalog</code>?</div>
+            <div class="quiz-opts" style="flex-direction:column;gap:6px">
+              <div class="quiz-opt" style="font-size:12px" onclick="checkQ(this,'wrong','q6a','Greșit. Indexarea începe de la 0.')">catalog[2].medie</div>
+              <div class="quiz-opt" style="font-size:12px" onclick="checkQ(this,'correct','q6a','Corect! Al doilea element are indexul 1.')">catalog[1].medie</div>
+              <div class="quiz-opt" style="font-size:12px" onclick="checkQ(this,'wrong','q6a','Greșit. Operatorul -> e pentru pointeri.')">catalog[1]->medie</div>
+            </div>
+            <div class="quiz-feedback" id="fb-q6a"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goTo(4)">← Înapoi</button>
+      <span class="step-indicator">6 / 11</span>
+      <button class="btn btn-next" onclick="completePage(5);goTo(6)">Continuă →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ PAGE 7: FUNCȚII ══════════════════ -->
+  <div class="page" id="page7">
+    <div class="section-wrap">
+      <div class="section-badge">// Modulul 07</div>
+      <h2 class="section-h2">Funcții cu structuri</h2>
+      <p class="section-desc">Structurile pot fi transmise ca parametri funcțiilor — prin valoare sau prin referință. Alegerea afectează performanța și comportamentul.</p>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">// Transmitere prin valoare vs referință</div>
+        <div class="toggle-btn-group">
+          <button class="toggle-btn active" onclick="showCompare('val',this)">Prin valoare</button>
+          <button class="toggle-btn" onclick="showCompare('ref',this)">Prin referință (&amp;)</button>
+          <button class="toggle-btn" onclick="showCompare('ret',this)">Return struct</button>
+        </div>
+        <div class="compare-panel active" id="cp-val">
+          <div class="code-block"><div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#28ca41"></div><span class="code-filename">valoare.cpp</span></div><div class="code-body"><span class="cmt">// Se creează o COPIE a struct-ului — modificările NU se propagă!</span><br><span class="kw">void</span> <span class="fn">afiseaza</span>(<span class="type">Student</span> <span class="var">s</span>) {&nbsp;<span class="cmt">// copie</span><br>&nbsp;&nbsp;<span class="fn">cout</span> &lt;&lt; <span class="var">s</span>.<span class="field">nume</span> &lt;&lt; <span class="str">": "</span> &lt;&lt; <span class="var">s</span>.<span class="field">medie</span>;<br>&nbsp;&nbsp;<span class="var">s</span>.<span class="field">medie</span> = <span class="num">10</span>;&nbsp;<span class="cmt">// modif. locală, NU afectează originalul</span><br>}<br><br><span class="kw">int</span> <span class="fn">main</span>() {<br>&nbsp;&nbsp;<span class="type">Student</span> <span class="var">s1</span> = {<span class="str">"Ana"</span>, <span class="num">9.75f</span>};<br>&nbsp;&nbsp;<span class="fn">afiseaza</span>(<span class="var">s1</span>);<br>&nbsp;&nbsp;<span class="cmt">// s1.medie rămâne 9.75!</span><br>}</div></div>
+          <div style="margin-top:12px;padding:12px;background:rgba(251,191,36,.08);border-radius:8px;border:1px solid rgba(251,191,36,.2);font-size:13px">⚠️ Costisitor pentru struct-uri mari — se copiază tot conținutul în stivă!</div>
+        </div>
+        <div class="compare-panel" id="cp-ref">
+          <div class="code-block"><div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#28ca41"></div><span class="code-filename">referinta.cpp</span></div><div class="code-body"><span class="cmt">// Se transmite adresa — modificările SE propagă!</span><br><span class="kw">void</span> <span class="fn">marireMedia</span>(<span class="type">Student</span> <span class="op">&amp;</span><span class="var">s</span>) {&nbsp;<span class="cmt">// referință</span><br>&nbsp;&nbsp;<span class="var">s</span>.<span class="field">medie</span> += <span class="num">0.5f</span>;&nbsp;<span class="cmt">// modifică ORIGINALUL!</span><br>}<br><br><span class="cmt">// Referință const — citire eficientă, fără copiere</span><br><span class="kw">void</span> <span class="fn">afiseaza</span>(<span class="kw">const</span> <span class="type">Student</span> <span class="op">&amp;</span><span class="var">s</span>) {<br>&nbsp;&nbsp;<span class="fn">cout</span> &lt;&lt; <span class="var">s</span>.<span class="field">nume</span>;&nbsp;<span class="cmt">// eficient, fără copiere</span><br>}</div></div>
+          <div style="margin-top:12px;padding:12px;background:rgba(34,211,160,.08);border-radius:8px;border:1px solid rgba(34,211,160,.2);font-size:13px">✅ Recomandat! Eficient și permite modificarea originalului. Folosește <code>const &amp;</code> dacă nu vrei să modifici.</div>
+        </div>
+        <div class="compare-panel" id="cp-ret">
+          <div class="code-block"><div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#28ca41"></div><span class="code-filename">return_struct.cpp</span></div><div class="code-body"><span class="cmt">// O funcție poate returna un struct!</span><br><span class="type">Student</span> <span class="fn">citeste</span>() {<br>&nbsp;&nbsp;<span class="type">Student</span> <span class="var">s</span>;<br>&nbsp;&nbsp;<span class="fn">cin</span> &gt;&gt; <span class="var">s</span>.<span class="field">nume</span> &gt;&gt; <span class="var">s</span>.<span class="field">medie</span>;<br>&nbsp;&nbsp;<span class="kw">return</span> <span class="var">s</span>;<br>}<br><br><span class="kw">int</span> <span class="fn">main</span>() {<br>&nbsp;&nbsp;<span class="type">Student</span> <span class="var">s1</span> = <span class="fn">citeste</span>();&nbsp;<span class="cmt">// preia struct-ul returnat</span><br>}</div></div>
+          <div style="margin-top:12px;padding:12px;background:rgba(130,170,255,.08);border-radius:8px;border:1px solid rgba(130,170,255,.2);font-size:13px">💡 Util pentru funcții de tip "factory" care creează și returnează obiecte.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">// Quiz — Funcții cu structuri</div>
+        <div class="quiz-wrap">
+          <div class="quiz-q">
+            <div class="quiz-text">O funcție primește <code>Student &amp;s</code> și execută <code>s.medie = 10</code>. Ce se întâmplă cu variabila originală?</div>
+            <div class="quiz-opts">
+              <div class="quiz-opt" onclick="checkQ(this,'wrong','q7a','Greșit. Referința modifică direct originalul.')">Nu se modifică</div>
+              <div class="quiz-opt" onclick="checkQ(this,'correct','q7a','Corect! Referința (&) lucrează direct pe original.')">Se modifică la 10</div>
+              <div class="quiz-opt" onclick="checkQ(this,'wrong','q7a','Greșit. Nu există eroare — e sintaxă validă.')">Eroare compilare</div>
+            </div>
+            <div class="quiz-feedback" id="fb-q7a"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goTo(5)">← Înapoi</button>
+      <span class="step-indicator">7 / 11</span>
+      <button class="btn btn-next" onclick="completePage(6);goTo(7)">Continuă →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ PAGE 8: STRUCTURI IMBRICATE ══════════════════ -->
+  <div class="page" id="page8">
+    <div class="section-wrap">
+      <div class="section-badge">// Modulul 08</div>
+      <h2 class="section-h2">Structuri imbricate</h2>
+      <p class="section-desc">Un struct poate conține câmpuri de tipul altui struct — ca o "păpușă rusă" de date.</p>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">// Vizualizare structuri imbricate — click pentru a "deschide"</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+          <div>
+            <div style="cursor:pointer" onclick="toggleNested()">
+              <div class="nested-box" style="border-color:var(--cyan)">
+                <div class="nested-label" style="color:var(--cyan)">struct Persoana</div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:12px;margin-bottom:12px;color:var(--text2)">
+                  <span class="type">string</span> <span class="field">nume</span>;<br>
+                  <span class="type">int</span> <span class="field">varsta</span>;<br>
+                </div>
+                <div class="nested-box" id="nested-inner" style="border-color:var(--purple);cursor:pointer">
+                  <div class="nested-label" style="color:var(--purple)">struct Adresa</div>
+                  <div id="nested-content" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2)">
+                    <span class="type">string</span> <span class="field">strada</span>;<br>
+                    <span class="type">string</span> <span class="field">oras</span>;<br>
+                    <span class="type">int</span> <span class="field">cod</span>;
+                  </div>
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2);margin-top:8px">
+                  <span class="type">Adresa</span> <span class="field">adresa</span>;&nbsp;<span class="cmt">← câmp de tip struct</span>
+                </div>
+              </div>
+            </div>
+            <p style="font-size:11px;color:var(--text2);margin-top:8px;text-align:center">Click pe structură pentru animație 🪆</p>
+          </div>
+          <div class="code-block"><div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#28ca41"></div><span class="code-filename">imbricat.cpp</span></div>
+          <div class="code-body"><span class="kw">struct</span> <span class="type">Adresa</span> {<br>&nbsp;&nbsp;<span class="type">string</span> <span class="field">strada</span>, <span class="field">oras</span>;<br>&nbsp;&nbsp;<span class="type">int</span> <span class="field">cod</span>;<br>};<br><br><span class="kw">struct</span> <span class="type">Persoana</span> {<br>&nbsp;&nbsp;<span class="type">string</span> <span class="field">nume</span>;<br>&nbsp;&nbsp;<span class="type">int</span> <span class="field">varsta</span>;<br>&nbsp;&nbsp;<span class="type">Adresa</span> <span class="field">adresa</span>;&nbsp;<span class="cmt">// câmp de tip struct</span><br>};<br><br><span class="kw">int</span> <span class="fn">main</span>() {<br>&nbsp;&nbsp;<span class="type">Persoana</span> <span class="var">p</span>;<br>&nbsp;&nbsp;<span class="var">p</span>.<span class="field">nume</span> = <span class="str">"Ana"</span>;<br>&nbsp;&nbsp;<span class="var">p</span>.<span class="field">adresa</span>.<span class="field">oras</span> = <span class="str">"Cluj"</span>;<br>&nbsp;&nbsp;<span class="fn">cout</span> &lt;&lt; <span class="var">p</span>.<span class="field">adresa</span>.<span class="field">cod</span>;<br>}</div></div>
+        </div>
+        </div>
+        <div style="margin-top:16px;padding:14px;background:rgba(124,58,237,.08);border-radius:8px;border:1px solid rgba(124,58,237,.3);font-size:13px">
+          💡 Accesarea câmpurilor imbricate: <code style="color:var(--cyan)">p.adresa.oras</code> — se folosesc <strong>două</strong> operatori punct, câte unul pentru fiecare nivel.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">// Click path interactiv — urmărește accesarea</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+          <button onclick="accessPath(0)" style="padding:8px 14px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px">p</button>
+          <span style="color:var(--cyan)">.</span>
+          <button onclick="accessPath(1)" style="padding:8px 14px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px">adresa</button>
+          <span style="color:var(--cyan)">.</span>
+          <button onclick="accessPath(2)" style="padding:8px 14px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px">oras</button>
+        </div>
+        <div id="path-display" style="font-family:'JetBrains Mono',monospace;font-size:16px;padding:14px;background:#070b14;border-radius:8px;border:1px solid var(--border);min-height:50px;color:var(--text2)">← Click pe butoane pentru a construi expresia de accesare</div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goTo(6)">← Înapoi</button>
+      <span class="step-indicator">8 / 11</span>
+      <button class="btn btn-next" onclick="completePage(7);goTo(8)">Continuă →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ PAGE 9: POINTERI ══════════════════ -->
+  <div class="page" id="page9">
+    <div class="section-wrap">
+      <div class="section-badge">// Modulul 09</div>
+      <h2 class="section-h2">Pointeri la structuri</h2>
+      <p class="section-desc">Un pointer la un struct stochează adresa de memorie a variabilei. Accesarea câmpurilor se face cu operatorul <strong style="color:var(--yellow)">-></strong>.</p>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">// Vizualizare memorie — pointer vs variabilă</div>
+        <div class="ptr-demo">
+          <div class="ptr-box">
+            <div class="ptr-label">Variabilă: Student s1</div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <div style="display:flex;justify-content:space-between;padding:6px 10px;background:rgba(0,212,255,.06);border-radius:4px;border:1px solid rgba(0,212,255,.2)"><span class="field">s1.nume</span><span style="color:#c3e88d">"Ana"</span></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 10px;background:rgba(0,212,255,.06);border-radius:4px;border:1px solid rgba(0,212,255,.2)"><span class="field">s1.varsta</span><span style="color:#fbbf24">17</span></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 10px;background:rgba(0,212,255,.06);border-radius:4px;border:1px solid rgba(0,212,255,.2)"><span class="field">s1.medie</span><span style="color:#82aaff">9.75</span></div>
+            </div>
+            <div style="margin-top:8px;font-size:11px;color:var(--text2)">Adresă: <span class="ptr-addr">0x7fff1234</span></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--yellow)">→</div>
+          <div class="ptr-box">
+            <div class="ptr-label">Pointer: Student* ps = &s1</div>
+            <div style="padding:10px;background:rgba(251,191,36,.08);border-radius:6px;border:1px solid rgba(251,191,36,.2);margin-bottom:10px">
+              <div style="font-size:11px;color:var(--text2);margin-bottom:4px">ps conține adresa:</div>
+              <span class="ptr-addr" style="font-size:16px">0x7fff1234</span>
+            </div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2);line-height:2">
+              <span style="color:var(--yellow)">ps-></span><span class="field">nume</span> = <span style="color:#c3e88d">"Ana"</span><br>
+              <span style="color:var(--yellow)">ps-></span><span class="field">varsta</span> = <span style="color:#fbbf24">17</span><br>
+              <span style="color:var(--text2);font-size:11px">(*ps).medie ≡ ps->medie</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">// Alocare dinamică — new / delete</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div>
+            <p style="font-size:11px;color:var(--text2);margin-bottom:8px;font-family:'JetBrains Mono',monospace">// ALOCARE</p>
+            <div class="code-block"><div class="code-body" style="font-size:12px;line-height:2"><span class="type">Student</span><span class="op">*</span> <span class="var">ps</span> = <span class="kw">new</span> <span class="type">Student</span>;<br><span class="var">ps</span><span class="op">-></span><span class="field">nume</span> = <span class="str">"Ana"</span>;<br><span class="var">ps</span><span class="op">-></span><span class="field">medie</span> = <span class="num">9.75f</span>;<br><span class="cmt">// ps pointează în heap</span></div></div>
+            <div id="alloc-viz" style="margin-top:8px;padding:10px;background:rgba(34,211,160,.08);border:1px solid rgba(34,211,160,.2);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:12px;display:none;animation:fadeIn .4s ease">
+              📦 Bloc alocat în HEAP la <span style="color:var(--yellow)">0xA000</span><br>
+              <span style="color:var(--cyan2)">Student { nume, medie }</span>
+            </div>
+            <button class="fitb-check-btn" style="margin-top:8px;font-size:12px;padding:8px 16px" onclick="showAlloc()">▶ Alocă memorie</button>
+          </div>
+          <div>
+            <p style="font-size:11px;color:var(--text2);margin-bottom:8px;font-family:'JetBrains Mono',monospace">// ELIBERARE</p>
+            <div class="code-block"><div class="code-body" style="font-size:12px;line-height:2"><span class="kw">delete</span> <span class="var">ps</span>;&nbsp;<span class="cmt">// eliberare heap</span><br><span class="var">ps</span> = <span class="kw">nullptr</span>;&nbsp;<span class="cmt">// bună practică!</span><br><br><span class="cmt">// Array dinamic:</span><br><span class="type">Student</span><span class="op">*</span> <span class="var">arr</span> = <span class="kw">new</span> <span class="type">Student</span>[<span class="num">10</span>];<br><span class="kw">delete</span>[] <span class="var">arr</span>;</div></div>
+            <div id="dealloc-viz" style="margin-top:8px;padding:10px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:12px;display:none;animation:fadeIn .4s ease">
+              🗑️ Blocul de la <span style="color:var(--yellow)">0xA000</span> — eliberat!<br>
+              <span style="color:var(--red)">ps = nullptr</span>
+            </div>
+            <button class="fitb-check-btn" style="margin-top:8px;font-size:12px;padding:8px 16px;background:var(--red)" onclick="showDealloc()">🗑️ Eliberează</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">// Fill-in — completează operatorul corect (. sau ->)</div>
+        <div style="background:#070b14;border:1px solid var(--border);border-radius:10px;padding:20px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:2.5">
+          <div class="fitb-line"><span class="type">Student</span> <span class="var">s1</span>; &nbsp;&nbsp;<span class="fn">cout</span> &lt;&lt; <span class="var">s1</span>
+            <select class="fitb-select" id="p1" data-correct="."><option value="">??</option><option>.</option><option>-></option></select>
+            <span class="field">medie</span>; <span class="cmt">// variabilă directă</span>
+          </div>
+          <div class="fitb-line"><span class="type">Student</span><span class="op">*</span> <span class="var">ps</span> = <span class="op">&amp;</span><span class="var">s1</span>; &nbsp;<span class="fn">cout</span> &lt;&lt; <span class="var">ps</span>
+            <select class="fitb-select" id="p2" data-correct="->"><option value="">??</option><option>.</option><option>-></option></select>
+            <span class="field">medie</span>; <span class="cmt">// pointer</span>
+          </div>
+          <div class="fitb-line"><span class="var">s1</span>
+            <select class="fitb-select" id="p3" data-correct="."><option value="">??</option><option>.</option><option>-></option></select>
+            <span class="field">varsta</span> = <span class="num">17</span>; <span class="cmt">// variabilă directă</span>
+          </div>
+          <div class="fitb-line"><span class="var">ps</span>
+            <select class="fitb-select" id="p4" data-correct="->"><option value="">??</option><option>.</option><option>-></option></select>
+            <span class="field">bursier</span> = <span class="kw">true</span>; <span class="cmt">// pointer</span>
+          </div>
+        </div>
+        <button class="fitb-check-btn" onclick="checkPtrFitb()">✓ Verifică</button>
+        <div id="ptr-result" style="margin-top:10px;font-size:13px;display:none"></div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goTo(7)">← Înapoi</button>
+      <span class="step-indicator">9 / 11</span>
+      <button class="btn btn-next" onclick="completePage(8);goTo(9)">Continuă →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ PAGE 10: APLICAȚII ══════════════════ -->
+  <div class="page" id="page10">
+    <div class="section-wrap">
+      <div class="section-badge">// Modulul 10</div>
+      <h2 class="section-h2">Aplicații și probleme propuse</h2>
+      <p class="section-desc">Consolidăm cunoștințele prin probleme complete, de la ghidate la independente.</p>
+      <div class="tabs" style="margin-bottom:0">
+        <div class="tab active" onclick="showTab('p1tab',this)">Rezolvată</div>
+        <div class="tab" onclick="showTab('p2tab',this)">Semi-ghidată</div>
+        <div class="tab" onclick="showTab('p3tab',this)">Independentă</div>
+      </div>
+      <div class="tab-panel active" id="tab-p1tab">
+        <div class="card">
+          <div class="card-title">// Problemă rezolvată: Catalog cu sortare Bubble Sort</div>
+          <p style="color:var(--text2);font-size:14px;margin-bottom:16px"><strong>Cerință:</strong> Citește n studenți și afișează-i sortați descrescător după medie.</p>
+          <div class="code-block"><div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#28ca41"></div><span class="code-filename">catalog_sort.cpp</span></div>
+          <div class="code-body"><span class="kw">#include</span> <span class="str">&lt;iostream&gt;</span><br><span class="kw">#include</span> <span class="str">&lt;string&gt;</span><br><span class="kw">using namespace</span> <span class="type">std</span>;<br><br><span class="kw">struct</span> <span class="type">Student</span> { <span class="type">string</span> <span class="field">nume</span>; <span class="type">float</span> <span class="field">medie</span>; };<br><br><span class="kw">int</span> <span class="fn">main</span>() {<br>&nbsp;&nbsp;<span class="type">int</span> <span class="var">n</span>; <span class="fn">cin</span> &gt;&gt; <span class="var">n</span>;<br>&nbsp;&nbsp;<span class="type">Student</span> <span class="var">v</span>[<span class="num">100</span>];<br>&nbsp;&nbsp;<span class="kw">for</span>(<span class="type">int</span> <span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;<span class="var">n</span>; <span class="var">i</span>++) <span class="fn">cin</span> &gt;&gt; <span class="var">v</span>[<span class="var">i</span>].<span class="field">nume</span> &gt;&gt; <span class="var">v</span>[<span class="var">i</span>].<span class="field">medie</span>;<br><br>&nbsp;&nbsp;<span class="cmt">// Bubble Sort descrescător după medie</span><br>&nbsp;&nbsp;<span class="kw">for</span>(<span class="type">int</span> <span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;<span class="var">n</span>-<span class="num">1</span>; <span class="var">i</span>++)<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span>(<span class="type">int</span> <span class="var">j</span>=<span class="num">0</span>; <span class="var">j</span>&lt;<span class="var">n</span>-<span class="var">i</span>-<span class="num">1</span>; <span class="var">j</span>++)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span>(<span class="var">v</span>[<span class="var">j</span>].<span class="field">medie</span> &lt; <span class="var">v</span>[<span class="var">j</span>+<span class="num">1</span>].<span class="field">medie</span>)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">swap</span>(<span class="var">v</span>[<span class="var">j</span>], <span class="var">v</span>[<span class="var">j</span>+<span class="num">1</span>]);&nbsp;<span class="cmt">// swap întreg struct!</span><br><br>&nbsp;&nbsp;<span class="kw">for</span>(<span class="type">int</span> <span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;<span class="var">n</span>; <span class="var">i</span>++)<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">cout</span> &lt;&lt; <span class="var">v</span>[<span class="var">i</span>].<span class="field">nume</span> &lt;&lt; <span class="str">" - "</span> &lt;&lt; <span class="var">v</span>[<span class="var">i</span>].<span class="field">medie</span> &lt;&lt; <span class="fn">endl</span>;<br>}</div></div>
+          <div style="margin-top:12px;padding:12px;background:rgba(0,212,255,.06);border-radius:8px;border:1px solid rgba(0,212,255,.2);font-size:13px">
+            💡 <strong style="color:var(--cyan)">swap(v[j], v[j+1])</strong> funcționează direct pe struct-uri — schimbă întreg obiectul!
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" id="tab-p2tab">
+        <div class="card">
+          <div class="card-title">// Problemă semi-ghidată: Inventar magazin</div>
+          <p style="color:var(--text2);font-size:14px;margin-bottom:16px"><strong>Cerință:</strong> Citești n produse și afișezi produsul cu prețul maxim. Completează codul!</p>
+          <div style="background:#070b14;border:1px solid var(--border);border-radius:10px;padding:20px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:2">
+            <span class="kw">struct</span> <span class="type">Produs</span> { <span class="type">string</span> <span class="field">denumire</span>; <span class="type">float</span> <span class="field">pret</span>; };<br><br>
+            <span class="kw">int</span> <span class="fn">main</span>() {<br>
+            &nbsp;&nbsp;<span class="type">int</span> <span class="var">n</span>; <span class="fn">cin</span> &gt;&gt; <span class="var">n</span>;<br>
+            &nbsp;&nbsp;<span class="type">Produs</span> <span class="var">v</span>[<span class="num">100</span>];<br>
+            &nbsp;&nbsp;<span class="kw">for</span>(<span class="type">int</span> <span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;<span class="var">n</span>; <span class="var">i</span>++) <span class="fn">cin</span> &gt;&gt; <span class="var">v</span>[<span class="var">i</span>].<span class="field">denumire</span> &gt;&gt; <span class="var">v</span>[<span class="var">i</span>].<span class="field">pret</span>;<br><br>
+            &nbsp;&nbsp;<span class="type">int</span> <span class="var">imax</span> = <span class="num">0</span>;&nbsp;<span class="cmt">// indexul produsului maxim</span><br>
+            &nbsp;&nbsp;<span class="kw">for</span>(<span class="type">int</span> <span class="var">i</span>=<span class="num">1</span>; <span class="var">i</span>&lt;<span class="var">n</span>; <span class="var">i</span>++)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span>(v[i].<span style="color:var(--yellow)">???</span> &gt; v[imax].<span style="color:var(--yellow)">???</span>)&nbsp;<span class="cmt">← completează câmpul</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">imax</span> = <span class="var">i</span>;<br><br>
+            &nbsp;&nbsp;<span class="fn">cout</span> &lt;&lt; v[imax].<span style="color:var(--yellow)">???</span> &lt;&lt; <span class="str">": "</span> &lt;&lt; v[imax].<span style="color:var(--yellow)">???</span>;&nbsp;<span class="cmt">← afișare</span><br>
+            }
+          </div>
+          <button class="fitb-check-btn" style="margin-top:12px" onclick="showSolution('sol2')">💡 Arată soluția</button>
+          <div id="sol2" style="display:none;margin-top:12px;padding:14px;background:rgba(34,211,160,.06);border:1px solid rgba(34,211,160,.2);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:2">
+            <span class="kw">if</span>(v[i].<span class="field">pret</span> &gt; v[imax].<span class="field">pret</span>) imax = i;<br>
+            <span class="fn">cout</span> &lt;&lt; v[imax].<span class="field">denumire</span> &lt;&lt; <span class="str">": "</span> &lt;&lt; v[imax].<span class="field">pret</span>;
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" id="tab-p3tab">
+        <div class="card">
+          <div class="card-title">// Problemă independentă: Distanța dintre două puncte</div>
+          <p style="color:var(--text2);font-size:14px;margin-bottom:12px"><strong>Cerință:</strong> Declară struct <code>Punct</code> cu câmpurile <code>x</code> și <code>y</code> de tip float. Citește două puncte A și B și calculează distanța dintre ele folosind formula Pitagora.</p>
+          <div style="background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.3);border-radius:10px;padding:16px;font-size:13px;margin-bottom:12px">
+            <strong style="color:var(--purple)">Formula:</strong> d = √((Ax−Bx)² + (Ay−By)²)<br>
+            <strong style="color:var(--purple)">Hint:</strong> Folosește <code style="color:var(--cyan)">#include &lt;cmath&gt;</code> și funcția <code style="color:var(--cyan)">sqrt()</code>
+          </div>
+          <button class="fitb-check-btn" onclick="showSolution('sol3')">💡 Arată soluția</button>
+          <div id="sol3" style="display:none;margin-top:12px">
+            <div class="code-block"><div class="code-header"><div class="code-dot" style="background:#ff5f57"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#28ca41"></div><span class="code-filename">distanta.cpp</span></div><div class="code-body"><span class="kw">#include</span> <span class="str">&lt;iostream&gt;</span><br><span class="kw">#include</span> <span class="str">&lt;cmath&gt;</span><br><span class="kw">using namespace</span> <span class="type">std</span>;<br><br><span class="kw">struct</span> <span class="type">Punct</span> { <span class="type">float</span> <span class="field">x</span>, <span class="field">y</span>; };<br><br><span class="kw">int</span> <span class="fn">main</span>() {<br>&nbsp;&nbsp;<span class="type">Punct</span> <span class="var">A</span>, <span class="var">B</span>;<br>&nbsp;&nbsp;<span class="fn">cin</span> &gt;&gt; <span class="var">A</span>.<span class="field">x</span> &gt;&gt; <span class="var">A</span>.<span class="field">y</span>;<br>&nbsp;&nbsp;<span class="fn">cin</span> &gt;&gt; <span class="var">B</span>.<span class="field">x</span> &gt;&gt; <span class="var">B</span>.<span class="field">y</span>;<br>&nbsp;&nbsp;<span class="type">float</span> <span class="var">d</span> = <span class="fn">sqrt</span>((<span class="var">A</span>.<span class="field">x</span>-<span class="var">B</span>.<span class="field">x</span>)*(<span class="var">A</span>.<span class="field">x</span>-<span class="var">B</span>.<span class="field">x</span>)+(<span class="var">A</span>.<span class="field">y</span>-<span class="var">B</span>.<span class="field">y</span>)*(<span class="var">A</span>.<span class="field">y</span>-<span class="var">B</span>.<span class="field">y</span>));<br>&nbsp;&nbsp;<span class="fn">cout</span> &lt;&lt; <span class="str">"d = "</span> &lt;&lt; <span class="var">d</span>;<br>}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goTo(8)">← Înapoi</button>
+      <span class="step-indicator">10 / 11</span>
+      <button class="btn btn-next" onclick="completePage(9);goTo(10)">Evaluare finală →</button>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════ PAGE 11: EVALUARE FINALĂ + DIPLOMĂ ══════════════════ -->
+  <div class="page" id="page11">
+    <div class="section-wrap">
+      <div class="section-badge">// Modulul 11</div>
+      <h2 class="section-h2">Evaluare finală & Diplomă</h2>
+      <p class="section-desc">Răspunde la toate cele 10 întrebări, introdu-ți numele și generează diploma. Fă un <strong style="color:var(--cyan)">print screen</strong> și încarcă-l în Google Classroom.</p>
+
+      <!-- MINDMAP -->
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">// Recapitulare — click pe orice nod pentru a revizui modulul</div>
+        <div class="mindmap">
+          <div class="mm-center" onclick="goTo(1)">struct</div>
+          <div class="mm-node" style="top:12%;left:5%;border-color:var(--cyan);color:var(--cyan)" onclick="goTo(1)">Concepte<br>de bază</div>
+          <div class="mm-node" style="top:12%;right:5%;border-color:var(--yellow);color:var(--yellow)" onclick="goTo(2)">Tipul<br>struct</div>
+          <div class="mm-node" style="top:40%;left:2%;border-color:var(--green);color:var(--green)" onclick="goTo(3)">Declarare<br>Init.</div>
+          <div class="mm-node" style="top:40%;right:2%;border-color:var(--pink);color:var(--pink)" onclick="goTo(4)">Accesare<br>câmpuri</div>
+          <div class="mm-node" style="bottom:12%;left:5%;border-color:var(--purple);color:var(--purple)" onclick="goTo(5)">Array de<br>struct</div>
+          <div class="mm-node" style="bottom:12%;left:30%;border-color:#ff6b35;color:#ff6b35" onclick="goTo(6)">Funcții</div>
+          <div class="mm-node" style="bottom:12%;right:30%;border-color:#a78bfa;color:#a78bfa" onclick="goTo(7)">Imbricate</div>
+          <div class="mm-node" style="bottom:12%;right:5%;border-color:#60a5fa;color:#60a5fa" onclick="goTo(8)">Pointeri</div>
+          <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="50%" y1="50%" x2="15%" y2="20%" stroke="rgba(0,212,255,.2)" stroke-width="1" stroke-dasharray="4"/>
+            <line x1="50%" y1="50%" x2="85%" y2="20%" stroke="rgba(251,191,36,.2)" stroke-width="1" stroke-dasharray="4"/>
+            <line x1="50%" y1="50%" x2="10%" y2="50%" stroke="rgba(34,211,160,.2)" stroke-width="1" stroke-dasharray="4"/>
+            <line x1="50%" y1="50%" x2="90%" y2="50%" stroke="rgba(244,114,182,.2)" stroke-width="1" stroke-dasharray="4"/>
+            <line x1="50%" y1="50%" x2="15%" y2="82%" stroke="rgba(124,58,237,.2)" stroke-width="1" stroke-dasharray="4"/>
+            <line x1="50%" y1="50%" x2="38%" y2="88%" stroke="rgba(255,107,53,.2)" stroke-width="1" stroke-dasharray="4"/>
+            <line x1="50%" y1="50%" x2="62%" y2="88%" stroke="rgba(167,139,250,.2)" stroke-width="1" stroke-dasharray="4"/>
+            <line x1="50%" y1="50%" x2="85%" y2="82%" stroke="rgba(96,165,250,.2)" stroke-width="1" stroke-dasharray="4"/>
+          </svg>
+        </div>
+        <p style="font-size:12px;color:var(--text2);margin-top:8px;text-align:center">Click pe orice nod pentru a revizui acel modul</p>
+      </div>
+
+      <!-- QUIZ FINAL -->
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">// Quiz final — 10 întrebări &nbsp;|&nbsp; Prag promovare: 7/10</div>
+        <div style="margin-bottom:16px;font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--text2)">
+          Răspunsuri corecte: <span id="fq-correct" style="color:var(--green);font-weight:700">0</span> / <span id="fq-total">0</span>
+        </div>
+        <div class="fq-wrap">
+
+          <div class="fq-item">
+            <div class="fq-text">1. Care este scopul principal al structurilor neomogene?</div>
+            <div class="fq-opts">
+              <div class="fq-opt" onclick="checkFQ(this,'wrong','fq1','Greșit. Pentru accelerare se folosesc alte tehnici.')">Accelerarea execuției programului</div>
+              <div class="fq-opt" onclick="checkFQ(this,'correct','fq1','Corect! Struct grupează date de tipuri diferite sub un singur nume.')">Gruparea datelor de tipuri diferite sub un singur identificator</div>
+              <div class="fq-opt" onclick="checkFQ(this,'wrong','fq1','Greșit. Struct nu gestionează memoria automat.')">Gestionarea automată a memoriei</div>
+            </div>
+            <div class="fq-feedback" id="fb-fq1"></div>
+          </div>
+
+          <div class="fq-item">
+            <div class="fq-text">2. Ce afișează codul următor?</div>
+            <div class="fq-code"><span class="kw">struct</span> <span class="type">Pt</span> { <span class="type">int</span> <span class="field">x</span>,<span class="field">y</span>; };<br><span class="type">Pt</span> <span class="var">p</span> = {<span class="num">3</span>,<span class="num">7</span>};<br><span class="fn">cout</span> &lt;&lt; <span class="var">p</span>.<span class="field">x</span> + <span class="var">p</span>.<span class="field">y</span>;</div>
+            <div class="fq-opts">
+              <div class="fq-opt" onclick="checkFQ(this,'wrong','fq2','Greșit. 3+7=10.')">37</div>
+              <div class="fq-opt" onclick="checkFQ(this,'correct','fq2','Corect! p.x=3, p.y=7, suma=10.')">10</div>
+              <div class="fq-opt" onclick="checkFQ(this,'wrong','fq2','Greșit. Codul este valid.')">Eroare compilare</div>
+            </div>
+            <div class="fq-feedback" id="fb-fq2"></div>
+          </div>
+
+          <div class="fq-item">
+            <div class="fq-text">3. Cum accesezi câmpul <code>medie</code> printr-un pointer <code>ps</code> la un struct Student?</div>
+            <div class="fq-opts">
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'wrong','fq3','Greșit. Punct (.) e pentru variabile directe, nu pointeri.')">ps.medie</div>
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'correct','fq3','Corect! Operatorul -> se folosește cu pointeri la struct.')">ps->medie</div>
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'wrong','fq3','Greșit. Sintaxă invalidă.')">ps[medie]</div>
+            </div>
+            <div class="fq-feedback" id="fb-fq3"></div>
+          </div>
+
+          <div class="fq-item">
+            <div class="fq-text">4. Ce se întâmplă cu variabila originală dacă transmiți un struct prin valoare la o funcție și îl modifici acolo?</div>
+            <div class="fq-opts">
+              <div class="fq-opt" onclick="checkFQ(this,'correct','fq4','Corect! Prin valoare se creează o copie — originalul nu e afectat.')">Originalul rămâne nemodificat</div>
+              <div class="fq-opt" onclick="checkFQ(this,'wrong','fq4','Greșit. Prin valoare nu se modifică originalul.')">Originalul se modifică</div>
+              <div class="fq-opt" onclick="checkFQ(this,'wrong','fq4','Greșit. Codul compilează și rulează normal.')">Apare eroare de compilare</div>
+            </div>
+            <div class="fq-feedback" id="fb-fq4"></div>
+          </div>
+
+          <div class="fq-item">
+            <div class="fq-text">5. Ce afișează codul următor?</div>
+            <div class="fq-code"><span class="kw">struct</span> <span class="type">S</span> { <span class="type">int</span> <span class="field">a</span>; };<br><span class="type">S</span> <span class="var">x</span> = {<span class="num">5</span>};<br><span class="type">S</span><span class="op">*</span> <span class="var">p</span> = <span class="op">&amp;</span><span class="var">x</span>;<br><span class="var">p</span><span class="op">-></span><span class="field">a</span> = <span class="num">10</span>;<br><span class="fn">cout</span> &lt;&lt; <span class="var">x</span>.<span class="field">a</span>;</div>
+            <div class="fq-opts">
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'wrong','fq5','Greșit. Pointerul modifică originalul.')">5</div>
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'correct','fq5','Corect! p->a=10 modifică x.a direct prin pointer.')">10</div>
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'wrong','fq5','Greșit. Codul e valid.')">Eroare</div>
+            </div>
+            <div class="fq-feedback" id="fb-fq5"></div>
+          </div>
+
+          <div class="fq-item">
+            <div class="fq-text">6. Cum accesezi câmpul <code>oras</code> din structura imbricată <code>Persoana p</code> care are câmpul <code>adresa</code> de tip <code>Adresa</code>?</div>
+            <div class="fq-opts">
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'correct','fq6','Corect! Două operatori punct pentru două niveluri de imbricare.')">p.adresa.oras</div>
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'wrong','fq6','Greșit. Nu se poate sări nivelul de imbricare.')">p.oras</div>
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'wrong','fq6','Greșit. -> e pentru pointeri, nu variabile.')">p->adresa->oras</div>
+            </div>
+            <div class="fq-feedback" id="fb-fq6"></div>
+          </div>
+
+          <div class="fq-item">
+            <div class="fq-text">7. Care este sintaxa corectă pentru alocarea dinamică a unui struct?</div>
+            <div class="fq-opts">
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'correct','fq7','Corect! new Student alocă în heap și returnează pointer.')">Student* ps = new Student;</div>
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'wrong','fq7','Greșit. malloc e C, nu C++ idiom.')">Student* ps = malloc(Student);</div>
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'wrong','fq7','Greșit. Lipsește * — ps trebuie să fie pointer.')">Student ps = new Student;</div>
+            </div>
+            <div class="fq-feedback" id="fb-fq7"></div>
+          </div>
+
+          <div class="fq-item">
+            <div class="fq-text">8. Ce dimensiune are un array declarat ca <code>Student catalog[30];</code>?</div>
+            <div class="fq-opts">
+              <div class="fq-opt" onclick="checkFQ(this,'wrong','fq8','Greșit. 30 este numărul de elemente, indexarea e de la 0 la 29.')">29 elemente</div>
+              <div class="fq-opt" onclick="checkFQ(this,'correct','fq8','Corect! catalog[0] până la catalog[29] = 30 elemente.')">30 elemente</div>
+              <div class="fq-opt" onclick="checkFQ(this,'wrong','fq8','Greșit. E un array de 30 elemente de tip Student.')">1 element de tip Student[30]</div>
+            </div>
+            <div class="fq-feedback" id="fb-fq8"></div>
+          </div>
+
+          <div class="fq-item">
+            <div class="fq-text">9. Ce face <code>delete ps;</code> după <code>Student* ps = new Student;</code>?</div>
+            <div class="fq-opts">
+              <div class="fq-opt" onclick="checkFQ(this,'wrong','fq9','Greșit. delete nu setează automat nullptr.')">Șterge variabila pointer ps</div>
+              <div class="fq-opt" onclick="checkFQ(this,'correct','fq9','Corect! delete eliberează memoria din heap alocată cu new.')">Eliberează memoria din heap alocată pentru struct</div>
+              <div class="fq-opt" onclick="checkFQ(this,'wrong','fq9','Greșit. Sintaxa delete ps; este validă.')">Generează eroare de compilare</div>
+            </div>
+            <div class="fq-feedback" id="fb-fq9"></div>
+          </div>
+
+          <div class="fq-item">
+            <div class="fq-text">10. Care variantă este echivalentă cu <code>ps->medie</code>?</div>
+            <div class="fq-opts">
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'wrong','fq10','Greșit. ps.medie e pentru variabile, nu pointeri.')">ps.medie</div>
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'correct','fq10','Corect! (*ps).medie dereferențiază pointerul, echivalent cu ps->medie.')">(*ps).medie</div>
+              <div class="fq-opt" style="font-family:'JetBrains Mono',monospace" onclick="checkFQ(this,'wrong','fq10','Greșit. *ps.medie încearcă să dereferențieze câmpul, nu pointerul.')">*ps.medie</div>
+            </div>
+            <div class="fq-feedback" id="fb-fq10"></div>
+          </div>
+
+        </div><!-- end fq-wrap -->
+
+        <!-- Rezultat quiz -->
+        <div id="final-quiz-result" style="display:none;margin-top:24px"></div>
+      </div><!-- end quiz card -->
+
+      <!-- ══ CÂMP NUME + BUTON DIPLOMĂ ══ -->
+      <div class="card" id="diploma-form-card">
+        <div class="card-title">// Generează diploma — introdu numele și apasă butonul</div>
+        <p style="font-size:14px;color:var(--text2);margin-bottom:16px">
+          Completează quiz-ul de mai sus, introdu-ți numele complet, apoi apasă <strong style="color:var(--cyan)">Generează diploma</strong>.<br>
+          Fă un <strong style="color:var(--yellow)">print screen</strong> al diplomei și încarcă-l ca temă în Google Classroom.
+        </p>
+        <div style="display:flex;gap:12px;align-items:stretch;flex-wrap:wrap">
+          <input id="elev-name-input" type="text" placeholder="Nume și prenume complet..."
+            maxlength="60" autocomplete="off"
+            style="flex:1;min-width:200px;background:var(--bg3);border:2px solid var(--border);border-radius:8px;padding:12px 16px;color:var(--text);font-family:'Syne',sans-serif;font-size:14px;outline:none;transition:border-color .2s"
+            onfocus="this.style.borderColor='var(--cyan)'" onblur="this.style.borderColor='var(--border)'"
+          />
+          <button onclick="genereazaDiploma()"
+            style="padding:12px 28px;border-radius:8px;background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:var(--bg);font-weight:800;font-size:14px;border:none;cursor:pointer;white-space:nowrap;transition:all .3s;flex-shrink:0"
+            onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(0,212,255,.4)'"
+            onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+            🎓 Generează diploma
+          </button>
+        </div>
+        <p id="name-warn-msg" style="display:none;color:var(--red);font-size:12px;margin-top:8px;font-family:'JetBrains Mono',monospace">
+          ⚠️ Introdu mai întâi numele tău complet!
+        </p>
+      </div>
+
+    </div><!-- end section-wrap -->
+
+    <!-- ══════════════ DIPLOMA ══════════════ -->
+    <div id="diploma-wrapper" style="display:none;padding:32px 48px 48px">
+
+      <!-- Instructiune screenshot -->
+      <div style="background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);border-radius:10px;padding:14px 20px;margin-bottom:28px;display:flex;gap:12px;align-items:center;font-size:13px;color:var(--yellow)">
+        <span style="font-size:22px;flex-shrink:0">📸</span>
+        <span><strong>Instrucțiuni:</strong> Fă un print screen al diplomei de mai jos și încarcă-l în Google Classroom.
+        <br><span style="opacity:.8">Windows: <kbd style="background:rgba(255,255,255,.1);padding:1px 6px;border-radius:3px">Win+Shift+S</kbd> &nbsp;|&nbsp; Mac: <kbd style="background:rgba(255,255,255,.1);padding:1px 6px;border-radius:3px">Cmd+Shift+4</kbd></span></span>
+      </div>
+
+      <!-- ════ DIPLOMA CARD ════ -->
+      <div id="diploma-card" style="
+        max-width:820px; margin:0 auto;
+        background:linear-gradient(145deg,#07091a 0%,#0c1228 60%,#07091a 100%);
+        border-radius:16px; padding:48px 52px;
+        position:relative; overflow:hidden;
+        box-shadow:0 0 0 2px var(--cyan), 0 0 80px rgba(0,212,255,.12), inset 0 0 60px rgba(0,212,255,.03);
+      ">
+        <!-- Grid bg -->
+        <div style="position:absolute;inset:0;opacity:.025;background-image:linear-gradient(var(--cyan) 1px,transparent 1px),linear-gradient(90deg,var(--cyan) 1px,transparent 1px);background-size:28px 28px;pointer-events:none"></div>
+
+        <!-- Corner ornaments -->
+        <div style="position:absolute;top:18px;left:18px;width:36px;height:36px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan);border-radius:3px 0 0 0;opacity:.7"></div>
+        <div style="position:absolute;top:18px;right:18px;width:36px;height:36px;border-top:2px solid var(--cyan);border-right:2px solid var(--cyan);border-radius:0 3px 0 0;opacity:.7"></div>
+        <div style="position:absolute;bottom:18px;left:18px;width:36px;height:36px;border-bottom:2px solid var(--cyan);border-left:2px solid var(--cyan);border-radius:0 0 0 3px;opacity:.7"></div>
+        <div style="position:absolute;bottom:18px;right:18px;width:36px;height:36px;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan);border-radius:0 0 3px 0;opacity:.7"></div>
+
+        <!-- Header -->
+        <div style="text-align:center;margin-bottom:24px;position:relative;z-index:1">
+          <div style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:12px">
+            Informatică &nbsp;·&nbsp; Clasa a X-a &nbsp;·&nbsp; Matematică-Informatică
+          </div>
+          <div style="font-size:44px;margin-bottom:10px">🎓</div>
+          <div style="font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700">
+            Certificat de Completare
+          </div>
+        </div>
+
+        <!-- Linie separator -->
+        <div style="height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--cyan2),var(--cyan),transparent);margin-bottom:24px;position:relative;z-index:1"></div>
+
+        <!-- Numele elevului -->
+        <div style="text-align:center;margin-bottom:24px;position:relative;z-index:1">
+          <div style="font-size:13px;color:var(--text2);margin-bottom:8px">Aceasta certifică faptul că</div>
+          <div id="dip-elev-name" style="font-size:34px;font-weight:800;background:linear-gradient(135deg,#ffffff 20%,var(--cyan) 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2;margin-bottom:8px">—</div>
+          <div style="font-size:13px;color:var(--text2)">a parcurs cu succes lecția interactivă</div>
+          <div style="font-size:18px;font-weight:700;color:var(--text);margin-top:5px">Structuri de Date Neomogene în C++</div>
+        </div>
+
+        <!-- Linie separator subtilă -->
+        <div style="height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin-bottom:24px;position:relative;z-index:1"></div>
+
+        <!-- Grid statistici -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;position:relative;z-index:1">
+          <div style="text-align:center;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.18);border-radius:10px;padding:14px 6px">
+            <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:6px">Scor Total</div>
+            <div id="dip-score" style="font-size:28px;font-weight:800;color:var(--cyan);font-family:'JetBrains Mono',monospace">0</div>
+            <div style="font-size:9px;color:var(--text2);margin-top:3px">puncte</div>
+          </div>
+          <div style="text-align:center;background:rgba(34,211,160,.06);border:1px solid rgba(34,211,160,.18);border-radius:10px;padding:14px 6px">
+            <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:6px">Quiz Final</div>
+            <div id="dip-quiz" style="font-size:28px;font-weight:800;color:var(--green);font-family:'JetBrains Mono',monospace">0/10</div>
+            <div style="font-size:9px;color:var(--text2);margin-top:3px">corecte</div>
+          </div>
+          <div style="text-align:center;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.18);border-radius:10px;padding:14px 6px">
+            <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:6px">Badge-uri</div>
+            <div id="dip-badges" style="font-size:28px;font-weight:800;color:var(--yellow);font-family:'JetBrains Mono',monospace">0</div>
+            <div style="font-size:9px;color:var(--text2);margin-top:3px">din 11 module</div>
+          </div>
+          <div style="text-align:center;background:rgba(244,114,182,.06);border:1px solid rgba(244,114,182,.18);border-radius:10px;padding:14px 6px">
+            <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:6px">Timp</div>
+            <div id="dip-time" style="font-size:28px;font-weight:800;color:var(--pink);font-family:'JetBrains Mono',monospace">00:00</div>
+            <div style="font-size:9px;color:var(--text2);margin-top:3px">min:sec</div>
+          </div>
+        </div>
+
+        <!-- Status promovare -->
+        <div id="dip-status-bar" style="position:relative;z-index:1;margin-bottom:22px;padding:12px 20px;border-radius:8px;text-align:center;font-weight:700;font-size:15px"></div>
+
+        <!-- Module parcurse -->
+        <div style="background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:22px;position:relative;z-index:1">
+          <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:10px;text-align:center">Module parcurse</div>
+          <div id="dip-module-chips" style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center"></div>
+        </div>
+
+        <!-- Linie separator subtilă -->
+        <div style="height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin-bottom:18px;position:relative;z-index:1"></div>
+
+        <!-- Footer diploma -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;position:relative;z-index:1">
+          <div>
+            <div style="font-size:9px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:4px">Data completării</div>
+            <div id="dip-date" style="font-size:13px;font-weight:600;color:var(--text);font-family:'JetBrains Mono',monospace">—</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:18px;margin-bottom:2px">⚡</div>
+            <div style="font-size:9px;color:var(--text2);letter-spacing:1px;font-family:'JetBrains Mono',monospace">Lecție Interactivă C++</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:9px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:4px">Calificativ</div>
+            <div id="dip-calificativ" style="font-size:22px;font-weight:800;font-family:'JetBrains Mono',monospace">—</div>
+          </div>
+        </div>
+
+      </div><!-- end diploma-card -->
+
+      <div style="text-align:center;margin-top:24px">
+        <button onclick="goTo(0)" class="btn btn-ghost">↩ Revizuiește lecția de la început</button>
+      </div>
+
+    </div><!-- end diploma-wrapper -->
+
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="goTo(9)">← Înapoi</button>
+      <span class="step-indicator">11 / 11</span>
+    </div>
+  </div><!-- end page11 -->
+
+</div><!-- end #main -->
+
+<script>
+// ─── STATE ───
+const pages=['page1','page2','page3','page4','page5','page6','page7','page8','page9','page10','page11'];
+const moduleNames=['Introducere','Concepte de bază','Tipul struct','Declarare & Init.','Accesarea câmpurilor','Array de structuri','Funcții cu structuri','Structuri imbricate','Pointeri la structuri','Aplicații','Evaluare finală'];
+const moduleEmojis=['🚀','🧩','🏗️','💾','🔍','📋','⚙️','🪆','👉','🧪','🏆'];
+let currentPage=0, completed=new Set(), score=0, seconds=0;
+let quizDone={}, fqDone={}, fqCorrect=0, fqTotal=0;
+
+// ─── NAV ───
+function goTo(idx){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(pages[idx]).classList.add('active');
+  currentPage=idx;
+  document.getElementById('cur-module').textContent=idx+1;
+  updateNav(); window.scrollTo(0,0);
+}
+function updateNav(){
+  const list=document.getElementById('nav-list'); list.innerHTML='';
+  moduleNames.forEach((name,i)=>{
+    const div=document.createElement('div');
+    div.className='nav-item'+(i===currentPage?' active':'')+(completed.has(i)?' done':'');
+    div.innerHTML=`<div class="nav-num">${completed.has(i)?'✓':i+1}</div><span>${name}</span>`;
+    div.onclick=()=>goTo(i); list.appendChild(div);
+  });
+  const pct=Math.round((completed.size/pages.length)*100);
+  document.getElementById('gp-fill').style.width=pct+'%';
+  document.getElementById('gp-pct').textContent=pct+'%';
+}
+function completePage(idx){
+  if(!completed.has(idx)){
+    completed.add(idx); score+=50;
+    document.getElementById('score-val').textContent=score;
+    const b=document.getElementById('b'+idx);
+    if(b) b.classList.add('earned');
+    updateNav();
+  }
+}
+
+// ─── TIMER ───
+function startTimer(){
+  setInterval(()=>{
+    seconds++;
+    const m=String(Math.floor(seconds/60)).padStart(2,'0');
+    const s=String(seconds%60).padStart(2,'0');
+    document.getElementById('timer-display').textContent=m+':'+s;
+  },1000);
+}
+
+// ─── TYPING ───
+function typeEffect(el,texts,speed=60){
+  let ti=0,ci=0,del=false;
+  function tick(){
+    const t=texts[ti];
+    if(!del){el.innerHTML=t.substring(0,ci+1)+'<span class="cursor">|</span>';ci++;if(ci===t.length){setTimeout(()=>{del=true;tick();},2000);return;}}
+    else{el.innerHTML=t.substring(0,ci-1)+'<span class="cursor">|</span>';ci--;if(ci===0){del=false;ti=(ti+1)%texts.length;}}
+    setTimeout(tick,del?30:speed);
+  }
+  tick();
+}
+
+// ─── TOGGLE ───
+function showCompare(type,btn){
+  btn.closest('.card').querySelectorAll('.compare-panel').forEach(p=>p.classList.remove('active'));
+  btn.closest('.card').querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('cp-'+type).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── QUIZ (module 1-10) ───
+const qAnswers={
+  q1:'Eroare de compilare — punct-virgulă lipsă după } este eroare de sintaxă.',
+  q2:'Global, înainte de main() — accesibil în toate funcțiile.',
+  q3:'struct Masina { int an; string marca; }; — sintaxă corectă.',
+  q6a:'Al doilea element are indexul 1 (indexarea începe de la 0).',
+  q7a:'Referința (&) lucrează direct pe original — modificările se propagă.'
+};
+function checkQ(opt,type,qid,msg){
+  if(quizDone[qid]) return; quizDone[qid]=true;
+  opt.parentElement.querySelectorAll('.quiz-opt').forEach(o=>o.classList.add('disabled'));
+  opt.classList.add(type);
+  const fb=document.getElementById('fb-'+qid);
+  fb.textContent=(type==='correct'?'✅ ':'❌ ')+(msg||qAnswers[qid]||'');
+  fb.className='quiz-feedback show '+(type==='correct'?'ok':'err');
+  if(type==='correct'){score+=20;document.getElementById('score-val').textContent=score;}
+}
+
+// ─── TABS ───
+function showTab(id,btn){
+  const container=btn.closest('.card')||btn.parentElement.parentElement;
+  container.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  container.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── FITB ───
+function checkFitb(){
+  const ids=['f1','f2','f3','f4']; let ok=0;
+  ids.forEach(id=>{
+    const s=document.getElementById(id);
+    if(s.value===s.dataset.correct){s.className='fitb-select correct';ok++;}
+    else if(s.value!=='') s.className='fitb-select wrong';
+  });
+  const r=document.getElementById('fitb-result'); r.style.display='block';
+  r.style.cssText='display:block;padding:10px 14px;border-radius:8px;margin-top:10px;font-size:13px;border:1px solid;';
+  if(ok===4){r.textContent='🎉 Perfect! Toate tipurile sunt corecte!';r.style.background='rgba(34,211,160,.1)';r.style.color='var(--green)';r.style.borderColor='rgba(34,211,160,.3)';score+=30;document.getElementById('score-val').textContent=score;}
+  else{r.textContent=`${ok}/4 corecte. Mai încearcă!`;r.style.background='rgba(251,191,36,.1)';r.style.color='var(--yellow)';r.style.borderColor='rgba(251,191,36,.3)';}
+}
+function checkPtrFitb(){
+  const ids=['p1','p2','p3','p4']; let ok=0;
+  ids.forEach(id=>{
+    const s=document.getElementById(id);
+    if(s.value===s.dataset.correct){s.className='fitb-select correct';ok++;}
+    else if(s.value!=='') s.className='fitb-select wrong';
+  });
+  const r=document.getElementById('ptr-result'); r.style.display='block';
+  r.style.cssText='display:block;padding:10px 14px;border-radius:8px;margin-top:10px;font-size:13px;border:1px solid;';
+  if(ok===4){r.textContent='🎉 Corect! . pentru variabile, -> pentru pointeri!';r.style.background='rgba(34,211,160,.1)';r.style.color='var(--green)';r.style.borderColor='rgba(34,211,160,.3)';score+=30;document.getElementById('score-val').textContent=score;}
+  else{r.textContent=`${ok}/4 corecte. Ținere minte: . = variabilă, -> = pointer!`;r.style.background='rgba(251,191,36,.1)';r.style.color='var(--yellow)';r.style.borderColor='rgba(251,191,36,.3)';}
+}
+
+// ─── ACCESS SIM ───
+function selectField(varName,field,val,type,el){
+  document.querySelectorAll('.sv-field').forEach(f=>f.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('access-placeholder').style.display='none';
+  document.getElementById('access-expr-wrap').style.display='block';
+  document.getElementById('access-expr').innerHTML=`<span class="ae-var">${varName}</span><span class="ae-dot">.</span><span class="ae-field">${field}</span>`;
+  document.getElementById('access-val').textContent=val.replace(/"/g,'"');
+  document.getElementById('access-type-info').innerHTML=`Tip: <span style="color:var(--yellow)">${type}</span> &nbsp;|&nbsp; Operator: <span style="color:var(--cyan)">.</span>`;
+}
+
+// ─── ERROR SPOTTER ───
+function foundError(){
+  document.getElementById('err-a').style.display='block';
+  document.getElementById('err-b').style.display='block';
+  score+=25; document.getElementById('score-val').textContent=score;
+}
+
+// ─── SORT DEMO ───
+let sortData=[
+  {nume:'Ana',medie:9.75},{nume:'Mihai',medie:7.20},{nume:'Elena',medie:8.90},
+  {nume:'Vlad',medie:6.50},{nume:'Ioana',medie:9.10}
+];
+let sortOrig=JSON.parse(JSON.stringify(sortData));
+let si=0,sj=0,sortDone=false;
+function renderSort(hi=-1){
+  const d=document.getElementById('sort-display'); d.innerHTML='';
+  sortData.forEach((s,idx)=>{
+    const c=document.createElement('div');
+    c.className='sort-card'+(idx===hi||idx===hi+1?' highlight':'');
+    c.innerHTML=`<div class="sc-name">${s.nume}</div><div class="sc-med">${s.medie.toFixed(2)}</div>`;
+    d.appendChild(c);
+  });
+}
+function sortStep(){
+  if(sortDone){document.getElementById('sort-msg').textContent='✅ Sortarea e completă!';return;}
+  if(si>=sortData.length-1){sortDone=true;document.getElementById('sort-msg').textContent='✅ Array sortat descrescător!';renderSort();return;}
+  if(sj>=sortData.length-si-1){si++;sj=0;sortStep();return;}
+  renderSort(sj);
+  if(sortData[sj].medie<sortData[sj+1].medie){
+    let tmp=sortData[sj]; sortData[sj]=sortData[sj+1]; sortData[sj+1]=tmp;
+    document.getElementById('sort-msg').textContent=`Swap: ${sortData[sj].nume} ↔ ${sortData[sj+1].nume}`;
+    setTimeout(()=>renderSort(),400);
+  } else {
+    document.getElementById('sort-msg').textContent=`${sortData[sj].medie.toFixed(2)} ≥ ${sortData[sj+1].medie.toFixed(2)} — fără swap`;
+  }
+  sj++;
+}
+function resetSort(){
+  sortData=JSON.parse(JSON.stringify(sortOrig)); si=0;sj=0;sortDone=false;
+  document.getElementById('sort-msg').textContent='';
+  renderSort();
+}
+
+// ─── NESTED ───
+let nestedOpen=true;
+function toggleNested(){
+  nestedOpen=!nestedOpen;
+  const inner=document.getElementById('nested-inner');
+  const content=document.getElementById('nested-content');
+  if(nestedOpen){inner.style.borderColor='var(--purple)';content.style.display='block';}
+  else{inner.style.borderColor='rgba(124,58,237,.3)';content.style.display='none';}
+}
+
+// ─── PATH BUILDER ───
+const pathParts=['p','p.adresa','p.adresa.oras'];
+const pathColors=['var(--cyan)','var(--yellow)','var(--green)'];
+function accessPath(lvl){
+  const d=document.getElementById('path-display');
+  d.innerHTML=`<span style="color:${pathColors[lvl]};font-size:18px">${pathParts[lvl]}</span>&nbsp;<span style="color:var(--text2);font-size:13px">→ ${
+    lvl===0?'obiectul Persoana':lvl===1?'câmpul de tip Adresa':'valoarea string a câmpului oras'
+  }</span>`;
+}
+
+// ─── ALLOC VIZ ───
+function showAlloc(){document.getElementById('alloc-viz').style.display='block';}
+function showDealloc(){
+  document.getElementById('dealloc-viz').style.display='block';
+  document.getElementById('alloc-viz').style.display='none';
+}
+
+// ─── SOLUTION ───
+function showSolution(id){document.getElementById(id).style.display='block';}
+
+// ─── FINAL QUIZ (modul 11) ───
+function checkFQ(opt,type,qid,msg){
+  if(fqDone[qid]) return;
+  fqDone[qid]=true; fqTotal++;
+  opt.parentElement.querySelectorAll('.fq-opt').forEach(o=>o.classList.add('disabled'));
+  opt.classList.add(type);
+  const fb=document.getElementById('fb-'+qid);
+  fb.textContent=(type==='correct'?'✅ ':'❌ ')+msg;
+  fb.className='fq-feedback show '+(type==='correct'?'ok':'err');
+  if(type==='correct'){fqCorrect++;score+=30;}
+  document.getElementById('fq-correct').textContent=fqCorrect;
+  document.getElementById('fq-total').textContent=fqTotal;
+  document.getElementById('score-val').textContent=score;
+  if(fqTotal===10) afiseazaRezultatQuiz();
+}
+
+function afiseazaRezultatQuiz(){
+  completePage(10);
+  const pct=Math.round((fqCorrect/10)*100);
+  const pass=fqCorrect>=7;
+  const r=document.getElementById('final-quiz-result');
+  r.style.cssText=`display:block;padding:20px;border-radius:10px;text-align:center;background:${pass?'rgba(34,211,160,.1)':'rgba(248,113,113,.1)'};border:1px solid ${pass?'rgba(34,211,160,.3)':'rgba(248,113,113,.3)'}`;
+  r.innerHTML=`
+    <div style="font-size:36px;margin-bottom:8px">${pass?'🎉':'💪'}</div>
+    <div style="font-size:20px;font-weight:700;color:${pass?'var(--green)':'var(--red)'}">${fqCorrect}/10 corecte (${pct}%)</div>
+    <div style="font-size:13px;color:var(--text2);margin-top:6px">${pass?'Promovat! Acum introdu-ți numele și generează diploma ↓':'Sub 70%. Poți revizui modulele și reîncarca pagina pentru a relua quiz-ul.'}</div>
+  `;
+  setTimeout(()=>document.getElementById('diploma-form-card').scrollIntoView({behavior:'smooth',block:'center'}),500);
+}
+
+// ─── GENERARE DIPLOMĂ ───
+function genereazaDiploma(){
+  const nameEl=document.getElementById('elev-name-input');
+  const name=nameEl.value.trim();
+  if(!name){
+    document.getElementById('name-warn-msg').style.display='block';
+    nameEl.style.borderColor='var(--red)';
+    nameEl.focus();
+    return;
+  }
+  document.getElementById('name-warn-msg').style.display='none';
+  nameEl.style.borderColor='var(--green)';
+
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('ro-RO',{day:'2-digit',month:'long',year:'numeric'});
+  const m=String(Math.floor(seconds/60)).padStart(2,'0');
+  const s=String(seconds%60).padStart(2,'0');
+  const quizPct=Math.round((fqCorrect/Math.max(fqTotal,1))*100);
+  const pass=fqCorrect>=7;
+
+  // Calificativ bazat pe scor
+  let calificativ, calColor;
+  if(score>=800){calificativ='EXCELENT';calColor='var(--cyan)';}
+  else if(score>=600){calificativ='F.BINE';calColor='var(--green)';}
+  else if(score>=400){calificativ='BINE';calColor='var(--yellow)';}
+  else{calificativ='SUFICIENT';calColor='var(--text2)';}
+
+  // Populează diploma
+  document.getElementById('dip-elev-name').textContent=name;
+  document.getElementById('dip-score').textContent=score;
+  document.getElementById('dip-quiz').textContent=fqCorrect+'/10';
+  document.getElementById('dip-badges').textContent=completed.size;
+  document.getElementById('dip-time').textContent=m+':'+s;
+  document.getElementById('dip-date').textContent=dateStr;
+  document.getElementById('dip-calificativ').textContent=calificativ;
+  document.getElementById('dip-calificativ').style.color=calColor;
+
+  // Status bar
+  const sb=document.getElementById('dip-status-bar');
+  if(pass){
+    sb.style.cssText='display:block;margin-bottom:22px;padding:12px 20px;border-radius:8px;text-align:center;font-weight:700;font-size:15px;background:rgba(34,211,160,.1);border:1px solid rgba(34,211,160,.3);color:var(--green)';
+    sb.innerHTML=`✅ PROMOVAT &nbsp;—&nbsp; ${quizPct}% la evaluarea finală`;
+  } else {
+    sb.style.cssText='display:block;margin-bottom:22px;padding:12px 20px;border-radius:8px;text-align:center;font-weight:700;font-size:15px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:var(--red)';
+    sb.innerHTML=`⚠️ NEPROMOVAT &nbsp;—&nbsp; ${quizPct}% (prag minim: 70%)`;
+  }
+
+  // Chips module
+  const chips=document.getElementById('dip-module-chips'); chips.innerHTML='';
+  moduleNames.forEach((n,i)=>{
+    const c=document.createElement('div');
+    const done=completed.has(i);
+    c.style.cssText=`display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:10px;font-family:'JetBrains Mono',monospace;border:1px solid;transition:all .2s;${done?'background:rgba(34,211,160,.08);border-color:rgba(34,211,160,.3);color:var(--green)':'background:rgba(255,255,255,.02);border-color:var(--border);color:var(--text2)'}`;
+    c.textContent=moduleEmojis[i]+' '+n;
+    chips.appendChild(c);
+  });
+
+  // Arată diploma cu animație
+  const wrapper=document.getElementById('diploma-wrapper');
+  wrapper.style.display='block';
+  wrapper.style.opacity='0';
+  wrapper.style.transform='translateY(20px)';
+  setTimeout(()=>{
+    wrapper.style.transition='opacity .5s ease, transform .5s ease';
+    wrapper.style.opacity='1';
+    wrapper.style.transform='none';
+    setTimeout(()=>wrapper.scrollIntoView({behavior:'smooth',block:'start'}),100);
+  },50);
+}
+
+// ─── INIT ───
+window.addEventListener('DOMContentLoaded',()=>{
+  goTo(0); startTimer();
+  completePage(0);
+  document.getElementById('b0').classList.add('earned');
+  typeEffect(document.getElementById('typing-el'),[
+    'struct Student { string nume; int varsta; float medie; };',
+    'struct Produs { string denumire; float pret; int cant; };',
+    'Student s1 = {"Ana", 17, 9.75f, true};',
+    'Student* ps = new Student; ps->medie = 9.5f;'
+  ],55);
+  renderSort();
+});
+</script>
+</body>
+</html>
